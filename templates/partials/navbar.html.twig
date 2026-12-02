@@ -1,0 +1,160 @@
+{% set currentRoute = app.request.attributes.get('_route') %}
+
+<header class="navbar sticky top-0 z-50 border-b border-base-300 bg-base-100/95 px-4 backdrop-blur lg:px-10">
+    <div class="navbar-start">
+        <div class="dropdown">
+            <div tabindex="0" role="button" class="btn btn-ghost lg:hidden" aria-label="Menu">
+                {{ ux_icon('lucide:menu', {class: 'h-5 w-5'}) }}
+            </div>
+            <ul tabindex="0" class="menu dropdown-content menu-sm z-20 mt-3 w-52 rounded-box bg-base-100 p-2 shadow-lg ring-1 ring-base-300">
+                <li>
+                    <a href="{{ path('app_home') }}" class="{{ currentRoute == 'app_home' ? 'active font-semibold' : '' }}">
+                        Accueil
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ path('app_courses') }}" class="{{ currentRoute in ['app_courses', 'app_course_show'] ? 'active font-semibold' : '' }}">
+                        Formations
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ path('app_news') }}" class="{{ currentRoute in ['app_news', 'app_news_show'] ? 'active font-semibold' : '' }}">
+                        Actualités
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ path('app_contact') }}" class="{{ currentRoute == 'app_contact' ? 'active font-semibold' : '' }}">
+                        Contact
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <a href="{{ path('app_home') }}" class="btn btn-ghost gap-2 px-2 text-xl font-bold tracking-tight">
+            <span class="text-2xl leading-none">🌍</span>
+            <span>LinguaNova</span>
+        </a>
+    </div>
+
+    <div class="navbar-center hidden lg:flex">
+        <ul class="menu menu-horizontal items-center gap-2 px-1 text-sm font-medium">
+            <li>
+                <a href="{{ path('app_home') }}" class="rounded-full px-4 py-2 {{ currentRoute == 'app_home' ? 'bg-neutral text-neutral-content font-semibold' : 'hover:bg-base-200' }}">
+                    Accueil
+                </a>
+            </li>
+            <li>
+                <a href="{{ path('app_courses') }}" class="rounded-full px-4 py-2 {{ currentRoute in ['app_courses', 'app_course_show'] ? 'bg-neutral text-neutral-content font-semibold' : 'hover:bg-base-200' }}">
+                    Formations
+                </a>
+            </li>
+            <li>
+                <a href="{{ path('app_news') }}" class="rounded-full px-4 py-2 {{ currentRoute in ['app_news', 'app_news_show'] ? 'bg-neutral text-neutral-content font-semibold' : 'hover:bg-base-200' }}">
+                    Actualités
+                </a>
+            </li>
+            <li>
+                <a href="{{ path('app_contact') }}" class="rounded-full px-4 py-2 {{ currentRoute == 'app_contact' ? 'bg-neutral text-neutral-content font-semibold' : 'hover:bg-base-200' }}">
+                    Contact
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="navbar-end gap-2">
+        {% if app.user %}
+            {% set cartCount = app.session ? app.session.get('cart', [])|length : 0 %}
+
+            <a
+                href="{{ path('app_cart_index') }}"
+                class="btn btn-ghost btn-sm relative rounded-full px-3"
+                title="Mon panier"
+                aria-label="Mon panier"
+            >
+                {{ ux_icon('lucide:shopping-bag', {class: 'h-5 w-5'}) }}
+                {% if cartCount > 0 %}
+                    <span class="badge badge-primary badge-xs font-bold">{{ cartCount }}</span>
+                {% endif %}
+            </a>
+
+            <div class="dropdown dropdown-end">
+                <div tabindex="0" role="button" class="btn btn-ghost gap-2 rounded-full">
+                    <div class="avatar">
+                        <div class="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-content">
+                            {% if app.user.image %}
+                                <img src="{{ asset('uploads/users/' ~ app.user.image) }}" alt="{{ app.user.firstName }}">
+                            {% else %}
+                                <span class="block text-center text-xs font-bold leading-8">
+                                    {{ app.user.firstName|first|upper }}{{ app.user.lastName|first|upper }}
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <span class="hidden text-sm font-medium sm:inline">{{ app.user.firstName }} {{ app.user.lastName }}</span>
+                    {{ ux_icon('lucide:chevron-down', {class: 'h-4 w-4 opacity-70'}) }}
+                </div>
+                <ul tabindex="0" class="menu dropdown-content menu-sm z-20 mt-3 w-56 rounded-box bg-base-100 p-2 shadow-lg ring-1 ring-base-300">
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <li>
+                            <a href="{{ path('admin_users_index') }}" class="font-semibold text-primary">
+                                {{ ux_icon('lucide:shield', {class: 'h-4 w-4'}) }}
+                                Administration
+                            </a>
+                        </li>
+                        <div class="divider my-1"></div>
+                    {% endif %}
+                    <li>
+                        <a href="{{ path('app_profile') }}">
+                            {{ ux_icon('lucide:user', {class: 'h-4 w-4'}) }}
+                            Mon profil
+                        </a>
+                    </li>
+                    <li>
+                    <a href="{{ path('app_profile') }}#mes-inscriptions" class="justify-between">
+                            <span class="inline-flex items-center gap-2">
+                                {{ ux_icon('lucide:graduation-cap', {class: 'h-4 w-4'}) }}
+                                Mes inscriptions
+                            </span>
+                        <span class="badge badge-primary badge-xs font-bold">{{ app.user.enrollments|length }}</span>
+                    </a>
+                </li>
+                    <li>
+                        <a href="{{ path('app_cart_index') }}" class="justify-between">
+                            <span class="inline-flex items-center gap-2">
+                                {{ ux_icon('lucide:shopping-bag', {class: 'h-4 w-4'}) }}
+                                Mon panier
+                            </span>
+                            <span class="badge badge-primary badge-xs font-bold">{{ cartCount }}</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ path('app_profile_edit') }}">
+                            {{ ux_icon('lucide:user-cog', {class: 'h-4 w-4'}) }}
+                            Modifier mon compte
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ path('app_profile_password') }}">
+                            {{ ux_icon('lucide:key-round', {class: 'h-4 w-4'}) }}
+                            Changer mon mot de passe
+                        </a>
+                    </li>
+                    <div class="divider my-1"></div>
+                    <li>
+                        <a href="{{ path('app_logout') }}" class="text-error">
+                            {{ ux_icon('lucide:log-out', {class: 'h-4 w-4'}) }}
+                            Déconnexion
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        {% else %}
+            <a href="{{ path('app_login') }}" class="btn btn-ghost btn-sm rounded-full px-4 font-medium">
+                Connexion
+            </a>
+            <a href="{{ path('app_register') }}" class="btn btn-primary btn-sm rounded-full px-5 font-semibold shadow-sm">
+                Inscription
+            </a>
+        {% endif %}
+    </div>
+</header>

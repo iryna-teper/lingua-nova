@@ -1,0 +1,115 @@
+{% set currentRoute = app.request.attributes.get('_route') %}
+
+<aside class="space-y-4">
+    {#admin card#}
+    <div class="flex items-center gap-3 rounded-2xl bg-base-100 p-4 shadow-sm ring-1 ring-base-300/80">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-neutral text-xs font-bold text-neutral-content">
+            {% if app.user and app.user.image %}
+                <img src="{{ asset('uploads/users/' ~ app.user.image) }}" alt="{{ app.user.firstName }}" class="h-full w-full object-cover">
+            {% elseif app.user %}
+                <span>{{ app.user.firstName|first|upper }}{{ app.user.lastName|first|upper }}</span>
+            {% endif %}
+        </div>
+        <div class="min-w-0">
+            <p class="truncate text-sm font-bold">
+                {{ app.user ? app.user.firstName ~ ' ' ~ app.user.lastName : 'Administrateur' }}
+            </p>
+            <p class="text-xs text-base-content/60">Administrateur</p>
+        </div>
+    </div>
+    {#navigation#}
+    <nav class="overflow-hidden rounded-2xl bg-base-100 shadow-sm ring-1 ring-base-300/80" aria-label="Menu administration">
+        <div class="border-b border-base-300/70 px-4 py-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-base-content/55">Menu</span>
+        </div>
+
+        <div class="divide-y divide-base-300/70">
+            {# Les cours #}
+            <div class="collapse collapse-arrow rounded-none">
+                <input type="checkbox" {{ currentRoute starts with 'admin_courses' ? 'checked' : '' }}>
+                <div class="collapse-title flex items-center gap-2.5 py-3.5 text-sm font-semibold">
+                    {{ ux_icon('lucide:book-open', {class: 'h-4 w-4 text-primary'}) }}
+                    <span>Les cours</span>
+                </div>
+                <div class="collapse-content space-y-1 pb-3 text-sm">
+                    <a
+                        href="{{ path('admin_courses_index') }}"
+                        class="block rounded-lg px-3 py-1.5 transition {{ currentRoute == 'admin_courses_index' ? 'bg-primary/10 font-semibold text-primary' : 'text-base-content/75 hover:bg-base-200' }}"
+                    >
+                        Gestion des cours
+                    </a>
+                    <a
+                        href="{{ path('admin_courses_new') }}"
+                        class="block rounded-lg px-3 py-1.5 transition {{ currentRoute == 'admin_courses_new' ? 'bg-primary/10 font-semibold text-primary' : 'text-base-content/75 hover:bg-base-200' }}"
+                    >
+                        Ajoutez un cours
+                    </a>
+                </div>
+            </div>
+
+            {# Les commentaires #}
+            <a
+                href="{{ path('admin_comments_index') }}"
+                class="flex items-center gap-2.5 px-4 py-3.5 text-sm font-semibold transition {{ currentRoute == 'admin_comments_index' ? 'bg-primary/10 text-primary' : 'hover:bg-base-200/70' }}"
+            >
+                {{ ux_icon('lucide:message-square', {class: 'h-4 w-4 text-primary'}) }}
+                <span>Les commentaires</span>
+            </a>
+
+            {# Les inscriptions #}
+            <a
+                href="{{ path('admin_enrollments_index') }}"
+                class="flex items-center gap-2.5 px-4 py-3.5 text-sm font-semibold transition {{ currentRoute starts with 'admin_enrollments' ? 'bg-primary/10 text-primary' : 'hover:bg-base-200/70' }}"
+            >
+                {{ ux_icon('lucide:clipboard-list', {class: 'h-4 w-4 text-primary'}) }}
+                <span>Les inscriptions</span>
+            </a>
+
+            {# Les actualités #}
+            <div class="collapse collapse-arrow rounded-none">
+                <input type="checkbox" {{ currentRoute starts with 'admin_news' ? 'checked' : '' }}>
+                <div class="collapse-title flex items-center gap-2.5 py-3.5 text-sm font-semibold">
+                    {{ ux_icon('lucide:newspaper', {class: 'h-4 w-4 text-primary'}) }}
+                    <span>Les actualités</span>
+                </div>
+                <div class="collapse-content space-y-1 pb-3 text-sm">
+                    <a
+                        href="{{ path('admin_news_index') }}"
+                        class="block rounded-lg px-3 py-1.5 transition {{ currentRoute == 'admin_news_index' ? 'bg-primary/10 font-semibold text-primary' : 'text-base-content/75 hover:bg-base-200' }}"
+                    >
+                        Gestion des actualités
+                    </a>
+                    <a
+                        href="{{ path('admin_news_new') }}"
+                        class="block rounded-lg px-3 py-1.5 transition {{ currentRoute == 'admin_news_new' ? 'bg-primary/10 font-semibold text-primary' : 'text-base-content/75 hover:bg-base-200' }}"
+                    >
+                        Ajoutez une actualité
+                    </a>
+                </div>
+            </div>
+
+            {# Les utilisateurs #}
+            <div class="collapse collapse-arrow rounded-none">
+                <input type="checkbox" {{ currentRoute starts with 'admin_users' ? 'checked' : '' }}>
+                <div class="collapse-title flex items-center gap-2.5 py-3.5 text-sm font-semibold">
+                    {{ ux_icon('lucide:users', {class: 'h-4 w-4 text-primary'}) }}
+                    <span>Les utilisateurs</span>
+                </div>
+                <div class="collapse-content space-y-1 pb-3 text-sm">
+                    <a
+                        href="{{ path('admin_users_index') }}"
+                        class="block rounded-lg px-3 py-1.5 transition {{ currentRoute == 'admin_users_index' ? 'bg-primary/10 font-semibold text-primary' : 'text-base-content/75 hover:bg-base-200' }}"
+                    >
+                        Gestion des utilisateurs
+                    </a>
+                    <a
+                        href="{{ path('admin_users_new') }}"
+                        class="block rounded-lg px-3 py-1.5 transition {{ currentRoute == 'admin_users_new' ? 'bg-primary/10 font-semibold text-primary' : 'text-base-content/75 hover:bg-base-200' }}"
+                    >
+                        Ajoutez un utilisateur
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+</aside>

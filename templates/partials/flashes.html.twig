@@ -1,0 +1,22 @@
+{% set flash_styles = {
+    success: {alert: 'alert-success', icon: 'lucide:check-circle'},
+    error:   {alert: 'alert-error',   icon: 'lucide:alert-circle'},
+    warning: {alert: 'alert-warning', icon: 'lucide:alert-triangle'},
+    info:    {alert: 'alert-info',    icon: 'lucide:info'},
+} %}
+
+<div class="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6 lg:px-8">
+    {% for label, messages in app.flashes %}
+        
+        {% set type = label == 'reset_password_error' ? 'error' : label %}
+    
+        {% set style = flash_styles[type] ?? flash_styles.success %}
+
+        {% for message in messages %}
+            <div role="alert" class="alert {{ style.alert }} mb-4 shadow-sm">
+                {{ ux_icon(style.icon, {class: 'h-5 w-5 shrink-0'}) }}
+                <span>{{ message }}</span>
+            </div>
+        {% endfor %}
+    {% endfor %}
+</div>

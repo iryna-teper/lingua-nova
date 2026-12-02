@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600" role="img" aria-labelledby="title description">
+  <title id="title">Cours d’anglais LinguaNova</title>
+  <desc id="description">Illustration de bulles de conversation pour apprendre l’anglais en ligne.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#193b72"/>
+      <stop offset="1" stop-color="#4f8ad5"/>
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="600" fill="url(#background)"/>
+  <circle cx="835" cy="112" r="155" fill="#ffffff" opacity=".09"/>
+  <circle cx="150" cy="555" r="205" fill="#ffffff" opacity=".08"/>
+  <path d="M216 171h398a48 48 0 0 1 48 48v113a48 48 0 0 1-48 48H380l-73 65v-65h-91a48 48 0 0 1-48-48V219a48 48 0 0 1 48-48z" fill="#fff"/>
+  <path d="M490 348h270a38 38 0 0 1 38 38v91a38 38 0 0 1-38 38H665l-58 52v-52h-117a38 38 0 0 1-38-38v-91a38 38 0 0 1 38-38z" fill="#f3c969"/>
+  <text x="415" y="290" text-anchor="middle" fill="#193b72" font-family="Arial,sans-serif" font-size="66" font-weight="700">HELLO!</text>
+  <text x="635" y="427" text-anchor="middle" fill="#193b72" font-family="Arial,sans-serif" font-size="39" font-weight="700">ENGLISH</text>
+  <text x="500" y="550" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="29" letter-spacing="5">LINGUANOVA · COURS EN LIGNE</text>
+</svg>

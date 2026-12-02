@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %}Administration — LinguaNova{% endblock %}</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>🌍</text></svg>">
+        {% block stylesheets %}
+            <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+        {% endblock %}
+        {% block javascripts %}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
+        {% endblock %}
+    </head>
+    <body class="flex min-h-screen flex-col bg-base-200 text-base-content">
+        {{ include('admin/partials/navbar.html.twig') }}
+        {{ include('partials/flashes.html.twig') }}
+
+        <div class="mx-auto w-full max-w-7xl grow px-4 py-8 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                <div class="lg:col-span-3">
+                    {{ include('admin/partials/sidebar.html.twig') }}
+                </div>
+
+                <main class="lg:col-span-9">
+                    {% block admin_body %}{% endblock %}
+                </main>
+            </div>
+        </div>
+    </body>
+</html>

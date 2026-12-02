@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ parent() }}Nouveau mot de passe{% endblock %}
+
+{% block body %}
+    <section class="mx-auto max-w-md px-4 py-12 sm:px-6">
+        <div class="card bg-base-100 shadow-sm ring-1 ring-base-300/80">
+            <div class="card-body p-6 sm:p-8">
+                <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">
+                    Nouveau mot de passe
+                </h1>
+                <p class="mt-1 text-sm text-base-content/70">
+                    Choisissez un nouveau mot de passe pour votre compte LinguaNova.
+                </p>
+
+                {{ form_start(resetForm, {attr: {class: 'mt-6 space-y-4', novalidate: 'novalidate'}}) }}
+                {{ form_row(resetForm.plainPassword) }}
+                
+                <button type="submit" class="btn btn-primary w-full rounded-full font-semibold">
+                        Enregistrer le mot de passe
+                    </button>
+                {{ form_end(resetForm) }}
+            </div>
+        </div>
+    </section>
+{% endblock %}

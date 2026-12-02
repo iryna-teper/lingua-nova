@@ -1,0 +1,83 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ parent() }}Connexion{% endblock %}
+
+{% block body %}
+    <section class="mx-auto max-w-md px-4 py-12 sm:px-6">
+        <div class="card bg-base-100 shadow-sm ring-1 ring-base-300/80">
+            <div class="card-body p-6 sm:p-8">
+                <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">
+                    Connexion
+                </h1>
+                <p class="mt-1 text-sm text-base-content/70">
+                    Connectez-vous à votre espace LinguaNova.
+                </p>
+
+                {% if error %}
+                    <div role="alert" class="alert alert-error mt-4 text-sm">
+                        {{ ux_icon('lucide:alert-circle', {class: 'h-5 w-5 shrink-0'}) }}
+                        <span>{{ error.messageKey|trans(error.messageData, 'security') }}</span>
+                    </div>
+                {% endif %}
+
+                {% if app.user %}
+                    <div role="alert" class="alert alert-info mt-4 text-sm">
+                        <span>
+                            Vous êtes connecté en tant que <strong>{{ app.user.userIdentifier }}</strong>.
+                            <a href="{{ logout_path() }}" class="link font-semibold underline">Déconnexion</a>
+                        </span>
+                    </div>
+                {% endif %}
+
+                <form method="post" class="mt-6 space-y-4">
+                    <div>
+                        <label for="inputEmail" class="label pb-1 text-sm font-medium">
+                            Adresse e-mail
+                        </label>
+                        <input
+                            type="email"
+                            value="{{ last_username }}"
+                            name="email"
+                            id="inputEmail"
+                            class="input input-bordered w-full"
+                            autocomplete="email"
+                            required
+                            autofocus
+                        >
+                    </div>
+
+                    <div>
+                        <label for="inputPassword" class="label pb-1 text-sm font-medium">
+                            Mot de passe
+                        </label>
+                        <input
+                            type="password"
+                            name="password"
+                            id="inputPassword"
+                            class="input input-bordered w-full"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
+
+                    <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+
+                    <div class="pt-2">
+                        <button class="btn btn-primary w-full rounded-full font-semibold" type="submit">
+                            Se connecter
+                        </button>
+                    </div>
+
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm">
+                        <a href="{{ path('app_forgot_password_request') }}" class="link link-primary">
+                            Mot de passe oublié ?
+                        </a>
+                        <a href="{{ path('app_register') }}" class="link font-medium">
+                            Créer un compte
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+{% endblock %}

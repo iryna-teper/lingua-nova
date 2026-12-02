@@ -1,0 +1,86 @@
+{% use 'form_div_layout.html.twig' %}
+
+{# Form row #}
+{% block form_row_render -%}
+    <div{% with {attr: row_attr|merge({class: (row_attr.class|default('') ~ ' w-full space-y-1')|trim})} %}{{ block('attributes') }}{% endwith %}>
+        {{- form_label(form) -}}
+        {{- form_widget(form, widget_attr) -}}
+        {{- form_help(form) -}}
+        {{- form_errors(form) -}}
+    </div>
+{%- endblock form_row_render %}
+
+{# Label for the field #}
+{% block form_label -%}
+    {%- if label is not same as(false) -%}
+        {%- set label_attr = label_attr|merge({class: (label_attr.class|default('') ~ ' label pb-1 text-sm font-medium')|trim}) -%}
+        {{- parent() -}}
+    {%- endif -%}
+{%- endblock form_label %}
+
+{% block form_widget_simple -%}
+    {%- set type = type|default('text') -%}
+    {%- if type == 'file' -%}
+        {%- set attr = attr|merge({class: (attr.class|default('') ~ ' file-input w-full')|trim}) -%}
+    {%- elseif type not in ['hidden', 'range', 'color'] -%}
+        {%- set attr = attr|merge({class: (attr.class|default('') ~ ' input w-full')|trim}) -%}
+    {%- endif -%}
+    {{- parent() -}}
+{%- endblock form_widget_simple %}
+
+{% block textarea_widget -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' textarea w-full')|trim}) -%}
+    {{- parent() -}}
+{%- endblock textarea_widget %}
+
+{% block choice_widget_collapsed -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' select w-full')|trim}) -%}
+    {{- parent() -}}
+{%- endblock choice_widget_collapsed %}
+
+{% block checkbox_widget -%}
+    {%- set checkbox_class = 'checkbox checkbox-sm' -%}
+    {%- if 'checkbox-error' not in attr.class|default('') -%}
+        {%- set checkbox_class = checkbox_class ~ ' checkbox-primary' -%}
+    {%- endif -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' ' ~ checkbox_class)|trim}) -%}
+    {{- parent() -}}
+{%- endblock checkbox_widget %}
+
+{% block checkbox_row -%}
+    <div{% with {attr: row_attr|merge({class: (row_attr.class|default('') ~ ' pt-1')|trim})} %}{{ block('attributes') }}{% endwith %}>
+        <label class="flex cursor-pointer items-start gap-3">
+            {%- set attr = attr|merge({class: (attr.class|default('') ~ ' mt-0.5')|trim}) -%}
+            {{- form_widget(form, {attr: attr}) -}}
+            {%- if label is not same as(false) -%}
+               <span class="text-sm text-base-content/80">
+    {{- block('form_label_content') -}}
+</span>
+            {%- endif -%}
+        </label>
+        {{- form_help(form) -}}
+        {{- form_errors(form) -}}
+    </div>
+{%- endblock checkbox_row %}
+
+{% block radio_widget -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' radio radio-primary radio-sm')|trim}) -%}
+    {{- parent() -}}
+{%- endblock radio_widget %}
+
+{% block form_help -%}
+    {%- if help is not empty -%}
+        {%- set help_attr = help_attr|merge({class: (help_attr.class|default('') ~ ' mt-1 text-xs text-base-content/60')|trim}) -%}
+        {{- parent() -}}
+    {%- endif -%}
+{%- endblock form_help %}
+
+{% block form_errors -%}
+    {%- if errors|length > 0 -%}
+        <ul class="mt-1 space-y-0.5 text-xs text-error">
+            {%- for error in errors -%}
+                <li id="{{ id ~ '_error' ~ loop.index }}">{{ error.message }}</li>
+            {%- endfor -%}
+        </ul>
+    {%- endif -%}
+{%- endblock form_errors %}

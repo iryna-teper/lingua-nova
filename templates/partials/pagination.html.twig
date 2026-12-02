@@ -1,0 +1,44 @@
+{% if pageCount > 1 %}
+    <nav class="mt-10 flex justify-center" aria-label="Pagination">
+        <div class="join">
+            {% if previous is defined %}
+                <a
+                    href="{{ path(route, query|merge({(pageParameterName): previous})) }}"
+                    class="btn btn-sm join-item bg-base-100"
+                    aria-label="Page précédente"
+                >
+                    «
+                </a>
+            {% else %}
+                <button type="button" class="btn btn-sm join-item btn-disabled" disabled>«</button>
+            {% endif %}
+
+            {% for page in pagesInRange %}
+                {% if page != current %}
+                    <a
+                        href="{{ path(route, query|merge({(pageParameterName): page})) }}"
+                        class="btn btn-sm join-item bg-base-100"
+                    >
+                        {{ page }}
+                    </a>
+                {% else %}
+                    <button type="button" class="btn btn-sm btn-primary join-item font-bold">
+                        {{ page }}
+                    </button>
+                {% endif %}
+            {% endfor %}
+
+            {% if next is defined %}
+                <a
+                    href="{{ path(route, query|merge({(pageParameterName): next})) }}"
+                    class="btn btn-sm join-item bg-base-100"
+                    aria-label="Page suivante"
+                >
+                    »
+                </a>
+            {% else %}
+                <button type="button" class="btn btn-sm join-item btn-disabled" disabled>»</button>
+            {% endif %}
+        </div>
+    </nav>
+{% endif %}

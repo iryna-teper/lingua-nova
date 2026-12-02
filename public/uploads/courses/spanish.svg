@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600" role="img" aria-labelledby="title description">
+  <title id="title">Cours d’espagnol LinguaNova</title>
+  <desc id="description">Illustration de bulles de conversation pour apprendre l’espagnol en ligne.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a34236"/>
+      <stop offset="1" stop-color="#ed9c52"/>
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="600" fill="url(#background)"/>
+  <circle cx="840" cy="125" r="160" fill="#ffe5a0" opacity=".3"/>
+  <circle cx="145" cy="550" r="210" fill="#ffe5a0" opacity=".18"/>
+  <path d="M214 157h467a49 49 0 0 1 49 49v120a49 49 0 0 1-49 49H398l-75 65v-65H214a49 49 0 0 1-49-49V206a49 49 0 0 1 49-49z" fill="#fff"/>
+  <text x="447" y="278" text-anchor="middle" fill="#a34236" font-family="Arial,sans-serif" font-size="67" font-weight="700">¡HOLA!</text>
+  <text x="500" y="416" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="46" font-weight="700" letter-spacing="3">ESPAÑOL</text>
+  <text x="500" y="550" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="29" letter-spacing="5">LINGUANOVA · COURS EN LIGNE</text>
+</svg>

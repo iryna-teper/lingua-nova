@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ parent() }}Accueil{% endblock %}
+
+{% block body %}
+    {# Hero Banner #}
+    <section class="relative overflow-hidden border-b border-base-300/70 bg-neutral text-neutral-content">
+        <img
+            src="{{ asset('images/hero-banner-01.jpg') }}"
+            alt="Apprentissage des langues en ligne chez LinguaNova"
+            class="absolute inset-0 h-full w-full object-cover object-center opacity-20"
+        >
+
+        <div class="relative mx-auto max-w-4xl px-4 py-16 text-center sm:px-6 lg:py-24">
+            <span class="badge badge-primary mb-4 px-4 py-3 text-xs font-semibold tracking-wide uppercase">
+                Plateforme d’apprentissage des langues
+            </span>
+
+            <h1 class="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
+                Le monde s’ouvre quand on parle
+                <span class="block text-primary">une autre langue</span>
+            </h1>
+
+            <p class="mx-auto mt-6 max-w-2xl font-extrabold leading-relaxed text-neutral-content/85 sm:text-lg">
+                Anglais, espagnol et français : des cours en ligne adaptés aux adultes et aux enfants, pour apprendre à son rythme et gagner confiance à l’oral.
+            </p>
+
+            <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                <a href="#dernieres-formations" class="btn btn-primary btn-lg rounded-full px-7 font-semibold shadow-sm">
+                    Découvrir les formations
+                </a>
+                {% if not app.user %}
+                    <a href="{{ path('app_register') }}" class="btn btn-outline btn-lg rounded-full border-neutral-content/40 px-7 font-semibold text-neutral-content hover:bg-neutral-content hover:text-neutral">
+                        Créer mon compte
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    {# Dernières formations #}
+    <section id="dernieres-formations" class="mx-auto max-w-6xl px-4 pt-14 pb-10 sm:px-6 lg:px-8">
+        <div class="mb-7 flex items-baseline justify-between gap-4">
+            <h2 class="text-2xl font-extrabold tracking-tight sm:text-3xl">
+                Nos dernières formations
+            </h2>
+            <a href="{{ path('app_courses') }}" class="link link-primary inline-flex shrink-0 items-center gap-1 text-sm font-semibold">
+                Toutes les formations
+                {{ ux_icon('lucide:arrow-right', {class: 'h-4 w-4'}) }}
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {% for course in latestCourses %}
+              {{ include('course/card.html.twig') }}
+            {% else %}
+                <p class="col-span-full py-8 text-center text-base-content/60">
+                    Aucune formation disponible pour le moment.
+                </p>
+            {% endfor %}
+        </div>
+    </section>
+
+    {# Dernière news#}
+    <section class="mx-auto max-w-6xl px-4 pt-6 pb-16 sm:px-6 lg:px-8">
+        <div class="mb-7 flex items-baseline justify-between gap-4">
+            <h2 class="text-2xl font-extrabold tracking-tight sm:text-3xl">
+                Nos dernières actualités
+            </h2>
+            <a href="{{ path('app_news') }}" class="link link-primary inline-flex shrink-0 items-center gap-1 text-sm font-semibold">
+                Toutes les actualités
+                {{ ux_icon('lucide:arrow-right', {class: 'h-4 w-4'}) }}
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {% for item in latestNews %}
+                {{ include('news/card.html.twig', {news: item}) }}
+            {% else %}
+                <p class="col-span-full py-8 text-center text-base-content/60">
+                    Aucune actualité publiée pour le moment.
+                </p>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}

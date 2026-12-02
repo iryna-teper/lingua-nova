@@ -1,0 +1,171 @@
+<footer class="mt-auto bg-neutral text-neutral-content">
+    <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {# Colonne 1 : Marque et réseaux sociaux #}
+            <div>
+                <div class="flex items-center gap-2 text-lg font-bold">
+                    <span class="text-xl leading-none">🌍</span>
+                    <span>LinguaNova</span>
+                </div>
+                <p class="mt-3 text-sm leading-relaxed text-neutral-content/75">
+                    Des cours de langues en ligne pour tous les âges. Progressez à votre rythme, où que vous soyez.
+                </p>
+
+                <div class="mt-5">
+                    <span class="block text-xs font-semibold uppercase tracking-wider text-neutral-content/60">
+                        Suivez-nous
+                    </span>
+                    <div class="mt-2.5 flex items-center gap-2.5">
+                        <a
+                            href="https://facebook.com"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Facebook"
+                            class="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-content/10 text-neutral-content/85 transition hover:bg-primary hover:text-primary-content"
+                        >
+                            <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M13.5 9H16V6h-2.5C11.6 6 10 7.6 10 9.5V11H8v3h2v7h3v-7h2.3l.7-3H13V9.5c0-.3.2-.5.5-.5Z"/>
+                            </svg>
+                        </a>
+
+                        <a
+                            href="https://instagram.com"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Instagram"
+                            class="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-content/10 text-neutral-content/85 transition hover:bg-primary hover:text-primary-content"
+                        >
+                            <svg class="h-4 w-4 stroke-current" fill="none" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                <rect width="18" height="18" x="3" y="3" rx="5"/>
+                                <circle cx="12" cy="12" r="4"/>
+                                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+                            </svg>
+                        </a>
+
+                        <a
+                            href="https://linkedin.com"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="LinkedIn"
+                            class="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-content/10 text-neutral-content/85 transition hover:bg-primary hover:text-primary-content"
+                        >
+                            <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M6.9 8.5H4V19h2.9V8.5ZM5.5 4A1.7 1.7 0 1 0 5.5 7.4 1.7 1.7 0 0 0 5.5 4ZM20 13.1c0-2.8-1.5-4.8-4.1-4.8-1.4 0-2.4.7-2.8 1.5V8.5h-2.8V19h2.9v-5.5c0-1.4.3-2.7 2-2.7 1.7 0 1.8 1.5 1.8 2.8V19H20v-5.9Z"/>
+                            </svg>
+                        </a>
+
+                        <a
+                            href="https://youtube.com"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="YouTube"
+                            class="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-content/10 text-neutral-content/85 transition hover:bg-primary hover:text-primary-content"
+                        >
+                            <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 0 0-1.9 1.9C2 8.9 2 12 2 12s0 3.1.4 4.8a2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9c.4-1.7.4-4.8.4-4.8s0-3.1-.4-4.8ZM10 15V9l5.2 3-5.2 3Z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            {# Colonne 2 : Navigation et newsletter #}
+            <div>
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-neutral-content/60">
+                    Navigation
+                </h3>
+                <ul class="mt-3 space-y-2 text-sm text-neutral-content/85">
+                    <li><a href="{{ path('app_courses') }}" class="transition hover:text-primary">Formations</a></li>
+                    <li><a href="{{ path('app_news') }}" class="transition hover:text-primary">Actualités</a></li>
+                    <li><a href="{{ path('app_contact') }}" class="transition hover:text-primary">Contact</a></li>
+                </ul>
+
+                <div class="mt-6">
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-neutral-content/60">
+                        Restez informé
+                    </h4>
+                    <p class="mt-1.5 text-xs leading-relaxed text-neutral-content/70">
+                        Recevez nos nouvelles formations et conseils linguistiques.
+                    </p>
+                    <form
+                        onsubmit="event.preventDefault(); this.reset(); document.getElementById('newsletter-feedback').classList.remove('hidden');"
+                        class="mt-2.5 flex items-center gap-1.5"
+                    >
+                        <input
+                            type="email"
+                            required
+                            placeholder="Votre e-mail"
+                            aria-label="Votre adresse e-mail"
+                            class="input input-sm w-full rounded-full border-neutral-content/20 bg-neutral-content/10 text-neutral-content placeholder:text-neutral-content/50 focus:border-primary"
+                        >
+                        <button type="submit" class="btn btn-primary btn-sm rounded-full px-3.5 font-semibold" title="S’inscrire">
+                            OK
+                        </button>
+                    </form>
+                    <p id="newsletter-feedback" class="mt-1.5 hidden text-xs text-success">
+                        Merci ! Votre inscription à la newsletter est enregistrée.
+                    </p>
+                </div>
+            </div>
+
+            {# Colonne 3 : Mon espace #}
+            <div>
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-neutral-content/60">
+                    Mon espace
+                </h3>
+                <ul class="mt-3 space-y-2 text-sm text-neutral-content/85">
+                    {% if app.user %}
+                        <li><a href="{{ path('app_profile') }}" class="transition hover:text-primary">Mon profil</a></li>
+                        <li><a href="{{ path('app_cart_index') }}" class="transition hover:text-primary">Mon panier</a></li>
+                        <li><a href="{{ path('app_logout') }}" class="transition hover:text-primary">Déconnexion</a></li>
+                    {% else %}
+                        <li><a href="{{ path('app_login') }}" class="transition hover:text-primary">Connexion</a></li>
+                        <li><a href="{{ path('app_register') }}" class="transition hover:text-primary">Inscription</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            {# Colonne 4 : Informations pratiques #}
+            <div>
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-neutral-content/60">
+                    Informations pratiques
+                </h3>
+                <p class="mt-3 text-xs leading-relaxed text-neutral-content/70">
+                    Notre équipe pédagogique vous répond sous 24 à 48 heures ouvrées.
+                </p>
+
+                <ul class="mt-3.5 space-y-2.5 text-xs text-neutral-content/85">
+                    <li class="flex items-start gap-2">
+                        {{ ux_icon('lucide:map-pin', {class: 'mt-0.5 h-4 w-4 shrink-0 text-primary'}) }}
+                        <div>
+                            <span class="block font-semibold text-neutral-content">Centre LinguaNova</span>
+                            <span>Rue de Fer 42, 5000 Namur</span>
+                        </div>
+                    </li>
+
+                    <li class="flex items-start gap-2">
+                        {{ ux_icon('lucide:mail', {class: 'mt-0.5 h-4 w-4 shrink-0 text-primary'}) }}
+                        <div>
+                            <span class="block font-semibold text-neutral-content">Secrétariat</span>
+                            <a href="mailto:contact@linguanova.com" class="transition hover:text-primary">
+                                contact@linguanova.com
+                            </a>
+                        </div>
+                    </li>
+
+                    <li class="flex items-start gap-2">
+                        {{ ux_icon('lucide:clock', {class: 'mt-0.5 h-4 w-4 shrink-0 text-primary'}) }}
+                        <div>
+                            <span class="block font-semibold text-neutral-content">Horaires d’accueil</span>
+                            <span>Lundi – Vendredi : 09h00 – 17h30</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="mt-10 border-t border-neutral-content/15 pt-6 text-center text-xs text-neutral-content/60">
+            © {{ 'now'|date('Y') }} <b>LinguaNova</b> — Tous droits réservés.
+        </div>
+    </div>
+</footer>

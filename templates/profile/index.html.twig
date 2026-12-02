@@ -1,0 +1,172 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ parent() }}Mon profil{% endblock %}
+
+{% block body %}
+    <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+        {# utilisateur#}
+        <div class="overflow-hidden rounded-3xl bg-base-100 p-6 shadow-sm ring-1 ring-base-300/80 sm:p-8">
+            <div class="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+                <div class="flex items-center gap-4">
+                    <div class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-2xl font-bold text-primary-content ring-4 ring-base-200">
+                        {% if user.image %}
+                            <img src="{{ asset('uploads/users/' ~ user.image) }}" alt="{{ user.firstName }}" class="h-full w-full object-cover">
+                        {% else %}
+                            <span>{{ user.firstName|first|upper }}{{ user.lastName|first|upper }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="text-2xl font-extrabold tracking-tight">
+                                {{ user.firstName }} {{ user.lastName }}
+                            </h1>
+                            {% if is_granted('ROLE_ADMIN') %}
+                                <span class="badge badge-primary font-semibold">Administrateur</span>
+                            {% else %}
+                                <span class="badge badge-ghost font-medium">Apprenant</span>
+                            {% endif %}
+                        </div>
+                        <p class="mt-1 text-sm text-base-content/70">{{ user.email }}</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                    <a href="{{ path('app_profile_edit') }}" class="btn btn-primary btn-sm rounded-full px-4 font-semibold">
+                        {{ ux_icon('lucide:user-cog', {class: 'h-4 w-4'}) }}
+                        <span>Modifier mon compte</span>
+                    </a>
+                    <a href="{{ path('app_profile_password') }}" class="btn btn-outline btn-sm rounded-full px-4 font-medium">
+                        {{ ux_icon('lucide:key-round', {class: 'h-4 w-4'}) }}
+                        <span>Mot de passe</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="mt-8 grid grid-cols-1 gap-4 border-t border-base-300/70 pt-6 sm:grid-cols-3">
+                <div class="rounded-2xl bg-base-200/70 p-4">
+                    <span class="block text-xs uppercase tracking-wider text-base-content/60">Membre depuis</span>
+                    <span class="mt-1 block font-bold">{{ user.createdAt|date('d/m/Y') }}</span>
+                </div>
+
+                <div class="rounded-2xl bg-base-200/70 p-4">
+                    <span class="block text-xs uppercase tracking-wider text-base-content/60">Dernière connexion</span>
+                    <span class="mt-1 block font-bold">
+                        {{ user.lastLogAt ? user.lastLogAt|date('d/m/Y à H:i') : 'Première session' }}
+                    </span>
+                </div>
+
+                <div class="rounded-2xl bg-base-200/70 p-4">
+                    <span class="block text-xs uppercase tracking-wider text-base-content/60">Activité</span>
+                    <span class="mt-1 block font-bold">
+                        {{ user.enrollments|length }} inscription(s) &bull; {{ user.courseComments|length }} avis
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        {# inscriptions #}
+        <div id="mes-inscriptions" class="mt-8 scroll-mt-24 overflow-hidden rounded-3xl bg-base-100 p-6 shadow-sm ring-1 ring-base-300/80 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-extrabold tracking-tight">Mes inscriptions aux formations</h2>
+                    <p class="mt-1 text-sm text-base-content/65">
+                        Historique de vos réservations et accès aux programmes.
+                    </p>
+                </div>
+                <a href="{{ path('app_courses') }}" class="btn btn-outline btn-sm rounded-full px-4">
+                    Explorer les cours
+                </a>
+            </div>
+
+            {% if user.enrollments is not empty %}
+                <div class="mt-6 overflow-x-auto">
+                    <table class="table">
+                        <thead>
+                            <tr class="border-b border-base-300/80 bg-base-200/50 text-xs uppercase tracking-wider text-base-content/65">
+                                <th>Formation</th>
+                                <th>Facture</th>
+                                <th>Date</th>
+                                <th>Montant</th>
+                                <th>Statut</th>
+                                <th class="text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for enrollment in user.enrollments|reverse %}
+                                <tr class="hover:bg-base-200/40">
+                                    <td class="font-bold">
+                                        <a href="{{ path('app_course_show', {slug: enrollment.course.slug}) }}" class="hover:text-primary">
+                                            {{ enrollment.course.name }}
+                                        </a>
+                                        {% if enrollment.paymentMethod %}
+                                            <div class="text-xs font-normal text-base-content/55">
+                                                {{ enrollment.paymentMethod }}
+                                            </div>
+                                        {% endif %}
+                                    </td>
+                                    <td class="font-mono text-xs">
+                                        <a
+                                            href="{{ path('app_profile_invoice_pdf', {id: enrollment.id}) }}"
+                                            target="_blank"
+                                            class="link link-primary inline-flex items-center gap-1 font-semibold"
+                                            title="Télécharger la facture PDF"
+                                        >
+                                            <span>{{ enrollment.invoiceNumber }}</span>
+                                            {{ ux_icon('lucide:download', {class: 'h-3 w-3'}) }}
+                                        </a>
+                                    </td>
+                                    <td class="text-sm text-base-content/75">{{ enrollment.createdAt|date('d/m/Y') }}</td>
+                                    <td class="text-sm font-semibold">{{ enrollment.price|number_format(2, ',', ' ') }} €</td>
+                                    <td>
+                                        {% if enrollment.status == 'cancelled' %}
+                                            <span class="badge badge-error badge-outline badge-sm">Annulée</span>
+                                            <div class="mt-0.5 text-[11px] text-base-content/55">Remboursée</div>
+                                        {% else %}
+                                            <span class="badge badge-success badge-outline badge-sm">Confirmée</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-right">
+                                        <div class="inline-flex items-center justify-end gap-1">
+                                            <a
+                                                href="{{ enrollment.course.program ? asset('uploads/programs/' ~ enrollment.course.program) : path('app_course_program_pdf', {slug: enrollment.course.slug}) }}"
+                                                target="_blank"
+                                                class="btn btn-ghost btn-xs gap-1 rounded-full"
+                                                title="Programme PDF"
+                                            >
+                                                {{ ux_icon('lucide:file-text', {class: 'h-3.5 w-3.5 text-primary'}) }}
+                                                <span>PDF</span>
+                                            </a>
+
+                                            {% if enrollment.status != 'cancelled' %}
+                                                <form
+                                                    method="post"
+                                                    action="{{ path('app_profile_enrollment_cancel', {id: enrollment.id}) }}"
+                                                    onsubmit="return confirm('Voulez-vous vraiment annuler cette inscription ?');"
+                                                    class="inline"
+                                                >
+                                                    <input type="hidden" name="_token" value="{{ csrf_token('cancel_my_enrollment_' ~ enrollment.id) }}">
+                                                    <button
+                                                        type="submit"
+                                                        class="btn btn-ghost btn-xs rounded-full text-error hover:bg-error/10"
+                                                        title="Annuler l’inscription"
+                                                    >
+                                                        Annuler
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="mt-6 rounded-2xl bg-base-200/60 p-6 text-center text-sm text-base-content/70">
+                    Vous n’êtes inscrit à aucune formation pour le moment.
+                </div>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

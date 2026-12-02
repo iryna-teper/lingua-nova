@@ -1,0 +1,9 @@
+{% macro sortable_th(pagination, label, field, class = '') %}
+    <th{% if class %} class="{{ class }}"{% endif %}>
+        {{ knp_pagination_sortable(pagination, label, field) }}
+
+        {% if pagination.isSorted(field) %}
+            <span aria-hidden="true">{{ pagination.direction == 'asc' ? '↑' : '↓' }}</span>
+        {% endif %}
+    </th>
+{% endmacro %}

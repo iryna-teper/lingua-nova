@@ -1,0 +1,105 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Profil de {{ user.firstName }} {{ user.lastName }} — Administration{% endblock %}
+
+{% block admin_body %}
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <a href="{{ path('admin_enrollments_index') }}" class="btn btn-ghost btn-sm rounded-full px-3">
+                ← Retour aux inscriptions
+            </a>
+        </div>
+        <a href="{{ path('admin_users_index') }}" class="btn btn-outline btn-sm rounded-full px-4">
+            Liste des utilisateurs
+        </a>
+    </div>
+
+    <div class="rounded-3xl bg-base-100 p-6 shadow-sm ring-1 ring-base-300/80 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <div class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-xl font-bold text-primary-content">
+                    {% if user.image %}
+                        <img src="{{ asset('uploads/users/' ~ user.image) }}" alt="{{ user.firstName }}" class="h-full w-full object-cover">
+                    {% else %}
+                        <span>{{ user.firstName|first|upper }}{{ user.lastName|first|upper }}</span>
+                    {% endif %}
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-2xl font-extrabold tracking-tight">{{ user.firstName }} {{ user.lastName }}</h1>
+                        {% if 'ROLE_ADMIN' in user.roles %}
+                            <span class="badge badge-primary badge-sm font-semibold">Administrateur</span>
+                        {% else %}
+                            <span class="badge badge-ghost badge-sm">Apprenant</span>
+                        {% endif %}
+                        {% if user.disabled %}
+                            <span class="badge badge-error badge-outline badge-sm">Compte masqué</span>
+                        {% else %}
+                            <span class="badge badge-success badge-outline badge-sm">Actif</span>
+                        {% endif %}
+                    </div>
+                    <p class="mt-1 text-sm text-base-content/70">{{ user.email }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 gap-4 border-t border-base-300/70 pt-6 sm:grid-cols-3">
+            <div class="rounded-2xl bg-base-200/70 p-4">
+                <span class="block text-xs uppercase tracking-wider text-base-content/60">Inscrit sur le site le</span>
+                <span class="mt-1 block font-bold">{{ user.createdAt|date('d/m/Y H:i') }}</span>
+            </div>
+            <div class="rounded-2xl bg-base-200/70 p-4">
+                <span class="block text-xs uppercase tracking-wider text-base-content/60">Dernière connexion</span>
+                <span class="mt-1 block font-bold">{{ user.lastLogAt ? user.lastLogAt|date('d/m/Y H:i') : 'Jamais connecté' }}</span>
+            </div>
+            <div class="rounded-2xl bg-base-200/70 p-4">
+                <span class="block text-xs uppercase tracking-wider text-base-content/60">Activité</span>
+                <span class="mt-1 block font-bold">{{ user.enrollments|length }} inscription(s) &bull; {{ user.courseComments|length }} avis</span>
+            </div>
+        </div>
+
+        <h2 class="mt-8 text-lg font-extrabold tracking-tight">Formations réservées par cet apprenant</h2>
+        {% if user.enrollments is not empty %}
+            <div class="mt-4 overflow-x-auto">
+                <table class="table">
+                    <thead>
+                        <tr class="border-b border-base-300/80 bg-base-200/50 text-xs uppercase tracking-wider text-base-content/65">
+                            <th>Facture</th>
+                            <th>Formation</th>
+                            <th>Montant</th>
+                            <th>Date</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for enrollment in user.enrollments|reverse %}
+                            <tr class="hover:bg-base-200/40">
+                                <td class="font-mono text-xs font-semibold">
+                                    <a href="{{ path('admin_enrollments_invoice_pdf', {id: enrollment.id}) }}" target="_blank" class="link link-primary">
+                                        {{ enrollment.invoiceNumber }}
+                                    </a>
+                                </td>
+                                <td class="font-medium">
+                                    <a href="{{ path('admin_courses_edit', {id: enrollment.course.id}) }}" class="link link-hover">
+                                        {{ enrollment.course.name }}
+                                    </a>
+                                </td>
+                                <td class="font-semibold">{{ enrollment.price|number_format(2, ',', ' ') }} €</td>
+                                <td class="text-sm text-base-content/75">{{ enrollment.createdAt|date('d/m/Y') }}</td>
+                                <td>
+                                    {% if enrollment.status == 'cancelled' %}
+                                        <span class="badge badge-error badge-outline badge-sm">Annulée</span>
+                                    {% else %}
+                                        <span class="badge badge-success badge-outline badge-sm">Payée</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="mt-3 text-sm text-base-content/65">Aucune inscription pour cet utilisateur.</p>
+        {% endif %}
+    </div>
+{% endblock %}

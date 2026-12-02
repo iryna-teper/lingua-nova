@@ -1,0 +1,35 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Ajoutez une actualité — Administration{% endblock %}
+
+{% block admin_body %}
+    <div class="mb-6">
+        <a href="{{ path('admin_news_index') }}" class="btn btn-ghost btn-sm gap-2 rounded-full px-3">
+            <span>←</span>
+            <span>Retour aux actualités</span>
+        </a>
+    </div>
+
+    <div class="max-w-2xl rounded-2xl bg-base-100 p-6 shadow-sm ring-1 ring-base-300/80 sm:p-8">
+        <h1 class="text-2xl font-extrabold tracking-tight">Ajoutez une actualité</h1>
+        <p class="mt-1 text-sm text-base-content/65">
+            Publiez un nouvel article ou enregistrez-le comme brouillon avant publication.
+        </p>
+
+        {{ form_start(form, {attr: {class: 'mt-6 space-y-4', novalidate: 'novalidate'}}) }}
+            {{ form_row(form.name) }}
+            {{ form_row(form.content, {attr: {class: 'leading-relaxed'}}) }}
+            {{ form_row(form.imageFile) }}
+            {{ form_row(form.isPublished) }}
+
+            <div class="flex items-center gap-3 pt-2">
+                <button type="submit" class="btn btn-primary rounded-full px-6 font-semibold">
+                    Enregistrer l’actualité
+                </button>
+                <a href="{{ path('admin_news_index') }}" class="btn btn-ghost rounded-full">
+                    Annuler
+                </a>
+            </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

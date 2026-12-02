@@ -1,0 +1,71 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ parent() }}Formations{% endblock %}
+
+{% block body %}
+    <section class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+        <div class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+                <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">
+                    Nos formations
+                </h1>
+                <p class="mt-2 text-sm text-base-content/70 sm:text-base">
+                    Filtrez nos cours par catégorie pour trouver le parcours adapté à votre objectif.
+                </p>
+            </div>
+
+            <span class="text-sm font-medium text-base-content/60">
+                {{ courses|length }} {{ courses|length > 1 ? 'formations disponibles' : 'formation disponible' }}
+            </span>
+        </div>
+        {# filtre par catégories #}
+        <div class="mb-8 flex flex-wrap items-center gap-2">
+            <a
+                href="{{ path('app_courses') }}"
+                class="btn btn-sm rounded-full {{ selectedCategory is null and selectedSlug == '' ? 'btn-primary font-semibold' : 'btn-outline bg-base-100' }}"
+            >
+                Toutes les catégories
+            </a>
+
+            {% for category in categories %}
+                {% set isActive = selectedCategory is not null and selectedCategory.id == category.id %}
+                <a
+                    href="{{ path('app_courses', {category: category.slug}) }}"
+                    class="btn btn-sm rounded-full gap-2 {{ isActive ? 'btn-primary font-semibold' : 'btn-outline bg-base-100' }}"
+                >
+                    {% if category.image %}
+                        <img
+                            src="{{ asset('uploads/categories/' ~ category.image) }}"
+                            alt=""
+                            class="h-4 w-4 object-contain"
+                        >
+                    {% endif %}
+                    <span>{{ category.name }}</span>
+                </a>
+            {% endfor %}
+        </div>
+
+        {% if selectedCategory %}
+            <div class="mb-6 rounded-2xl bg-base-100 p-4 shadow-sm ring-1 ring-base-300/80">
+                <p class="font-bold text-base">{{ selectedCategory.name }}</p>
+                {% if selectedCategory.description %}
+                    <p class="mt-1 text-sm text-base-content/75">{{ selectedCategory.description }}</p>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        {# Liste des cours #}
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {% for course in courses %}
+                {{ include('course/card.html.twig') }}
+            {% else %}
+                <div class="col-span-full rounded-2xl bg-base-100 p-10 text-center shadow-sm ring-1 ring-base-300/80">
+                    <p class="text-base-content/70">Aucune formation trouvée pour ce filtre.</p>
+                    <a href="{{ path('app_courses') }}" class="btn btn-primary btn-sm mt-4 rounded-full">
+                        Réinitialiser le filtre
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}

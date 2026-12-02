@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600" role="img" aria-labelledby="title description">
+  <title id="title">Cours de langues pour enfants LinguaNova</title>
+  <desc id="description">Illustration colorée de bulles de conversation pour apprendre en s’amusant.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7a43a2"/>
+      <stop offset="1" stop-color="#db7294"/>
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="600" fill="url(#background)"/>
+  <circle cx="135" cy="130" r="100" fill="#ffd46a"/>
+  <circle cx="855" cy="175" r="68" fill="#92d9d4"/>
+  <circle cx="800" cy="480" r="112" fill="#f5a85c"/>
+  <path d="M264 139h460a50 50 0 0 1 50 50v132a50 50 0 0 1-50 50H428l-80 72v-72h-84a50 50 0 0 1-50-50V189a50 50 0 0 1 50-50z" fill="#fff"/>
+  <text x="495" y="251" text-anchor="middle" fill="#743e9a" font-family="Arial,sans-serif" font-size="69" font-weight="700">HELLO!</text>
+  <text x="495" y="315" text-anchor="middle" fill="#743e9a" font-family="Arial,sans-serif" font-size="30">LEARN · PLAY · SPEAK</text>
+  <text x="500" y="540" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="31" font-weight="700" letter-spacing="4">LES LANGUES EN S’AMUSANT</text>
+</svg>

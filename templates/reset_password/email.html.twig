@@ -1,0 +1,11 @@
+<h1>Bonjour,</h1>
+
+<p>Vous avez demandé la réinitialisation de votre mot de passe LinguaNova. Cliquez sur le lien ci-dessous pour en choisir un nouveau :</p>
+
+<p><a href="{{ url('app_reset_password', {token: resetToken.token}) }}">{{ url('app_reset_password', {token: resetToken.token}) }}</a></p>
+
+<p>Ce lien expirera dans {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.</p>
+
+<p>Si vous n’êtes pas à l’origine de cette demande, ignorez simplement ce message.</p>
+
+<p>L’équipe LinguaNova</p>

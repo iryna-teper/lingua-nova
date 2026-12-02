@@ -1,0 +1,227 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Gestion des inscriptions — Administration{% endblock %}
+
+{% block admin_body %}
+    {% import 'admin/partials/table_macros.html.twig' as table %}
+    <div class="mb-6">
+        <h1 class="text-2xl font-extrabold tracking-tight">Les inscriptions</h1>
+        <p class="mt-1 text-sm text-base-content/65">
+            Suivi des réservations, consultation des factures PDF et gestion des annulations
+        </p>
+    </div>
+    <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div class="rounded-2xl bg-base-100 p-4 shadow-sm ring-1 ring-base-300/80">
+            <span class="text-xs font-semibold uppercase tracking-wider text-base-content/60">Total réservations</span>
+            <p class="mt-1 text-2xl font-extrabold">{{ stats.total }}</p>
+            <p class="mt-0.5 text-xs text-base-content/60">
+                {{ stats.paid }} confirmée(s) &bull; {{ stats.cancelled }} annulée(s)
+            </p>
+        </div>
+{# active enrollments panel #}
+        <div class="rounded-2xl bg-base-100 p-4 shadow-sm ring-1 ring-base-300/80">
+            <span class="text-xs font-semibold uppercase tracking-wider text-base-content/60">Inscriptions actives</span>
+            <p class="mt-1 text-2xl font-extrabold text-success">{{ stats.paid }}</p>
+            <p class="mt-0.5 text-xs text-base-content/60">Paiements validés</p>
+        </div>
+{# revenue panel #}
+        <div class="rounded-2xl bg-base-100 p-4 shadow-sm ring-1 ring-base-300/80">
+            <span class="text-xs font-semibold uppercase tracking-wider text-base-content/60">Chiffre d'affaires encaissé</span>
+            <p class="mt-1 text-2xl font-extrabold text-primary">{{ stats.revenue|number_format(2, ',', ' ') }} €</p>
+            <p class="mt-0.5 text-xs text-base-content/60">Hors inscriptions annulées</p>
+        </div>
+    </div>
+{# filter panel #}
+    <div class="mb-5 flex flex-col justify-between gap-3 rounded-2xl bg-base-100 p-4 shadow-sm ring-1 ring-base-300/80 sm:flex-row sm:items-center">
+        <div class="flex flex-wrap items-center gap-1.5">
+            <a
+                href="{{ path('admin_enrollments_index', {q: search}) }}"
+                class="btn btn-xs rounded-full px-3 {{ statusFilter == '' ? 'btn-primary' : 'btn-ghost' }}"
+            >
+                Toutes ({{ stats.total }})
+            </a>
+            <a
+                href="{{ path('admin_enrollments_index', {status: 'paid', q: search}) }}"
+                class="btn btn-xs rounded-full px-3 {{ statusFilter == 'paid' ? 'btn-success text-white' : 'btn-ghost' }}"
+            >
+                Payées ({{ stats.paid }})
+            </a>
+            <a
+                href="{{ path('admin_enrollments_index', {status: 'cancelled', q: search}) }}"
+                class="btn btn-xs rounded-full px-3 {{ statusFilter == 'cancelled' ? 'btn-error text-white' : 'btn-ghost' }}"
+            >
+                Annulées ({{ stats.cancelled }})
+            </a>
+        </div>
+{# search form #}
+        <form method="get" action="{{ path('admin_enrollments_index') }}" class="flex items-center gap-2">
+            {% if statusFilter %}
+                <input type="hidden" name="status" value="{{ statusFilter }}">
+            {% endif %}
+            <input
+                type="text"
+                name="q"
+                value="{{ search }}"
+                placeholder="Facture, nom, e-mail, cours..."
+                class="input input-bordered input-xs w-56 rounded-full px-3"
+            >
+            <button type="submit" class="btn btn-primary btn-xs rounded-full px-3">
+                Rechercher
+            </button>
+            {% if search or statusFilter %}
+                <a href="{{ path('admin_enrollments_index') }}" class="btn btn-ghost btn-xs rounded-full" title="Réinitialiser">
+                    ✕
+                </a>
+            {% endif %}
+        </form>
+    </div>
+{# enrollment table #}
+    <div class="overflow-x-auto rounded-2xl bg-base-100 shadow-sm ring-1 ring-base-300/80">
+        <table class="table">
+            <thead>
+                <tr class="border-b border-base-300/80 bg-base-200/50 text-xs uppercase tracking-wider text-base-content/65">
+                    {{ table.sortable_th(pagination, 'Facture', 'e.invoiceNumber') }}
+                    {{ table.sortable_th(pagination, 'Apprenant', 'u.firstName') }}
+                    {{ table.sortable_th(pagination, 'Formation', 'c.name') }}
+                    {{ table.sortable_th(pagination, 'Montant & Paiement', 'e.price') }}
+                    {{ table.sortable_th(pagination, 'Date', 'e.createdAt') }}
+                    {{ table.sortable_th(pagination, 'Statut', 'e.status') }}
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for enrollment in pagination %}
+                    <tr class="hover:bg-base-200/40">
+                        {# facture #}
+                        <td class="font-mono text-xs font-semibold">
+                            <a
+                                href="{{ path('admin_enrollments_invoice_pdf', {id: enrollment.id}) }}"
+                                target="_blank"
+                                class="link link-primary underline decoration-primary/50 hover:decoration-primary"
+                                title="Ouvrir la facture PDF"
+                            >
+                                {{ enrollment.invoiceNumber }}
+                            </a>
+                        </td>
+                        {# nom de l'apprenant #}
+                        <td>
+                            <a
+                                href="{{ path('admin_users_show', {id: enrollment.user.id}) }}"
+                                class="font-bold underline decoration-base-content/35 hover:text-primary hover:decoration-primary"
+                                title="Voir le profil de l'apprenant"
+                            >
+                                {{ enrollment.user.firstName }} {{ enrollment.user.lastName }}
+                            </a>
+                            <div class="text-xs text-base-content/60">{{ enrollment.user.email }}</div>
+                        </td>
+                        {# programme #}
+                        <td class="text-sm font-medium">
+                            <a
+                                href="{{ path('admin_courses_edit', {id: enrollment.course.id}) }}"
+                                class="underline decoration-base-content/35 hover:text-primary hover:decoration-primary"
+                                title="Voir les détails de la formation"
+                            >
+                                {{ enrollment.course.name }}
+                            </a>
+                        </td>
+                        {# montant #}
+                        <td>
+                            {% if enrollment.status == 'cancelled' %}
+                                <div class="text-sm font-semibold text-base-content/50 line-through">
+                                    {{ enrollment.price|number_format(2, ',', ' ') }} €
+                                </div>
+                                <div class="text-xs font-semibold text-error">
+                                    Paiement remboursé
+                                </div>
+                            {% else %}
+                                <div class="text-sm font-semibold">{{ enrollment.price|number_format(2, ',', ' ') }} €</div>
+                                {% if enrollment.paymentMethod %}
+                                    <div class="text-xs text-base-content/60">{{ enrollment.paymentMethod }}</div>
+                                {% endif %}
+                            {% endif %}
+                        </td>
+                        {# date de création #}
+                        <td class="text-sm text-base-content/75">
+                            {{ enrollment.createdAt|date('d/m/Y H:i') }}
+                        </td>
+                        {# statut #}
+                        <td>
+                            {% if enrollment.status == 'cancelled' %}
+                                <div
+                                    class="{{ enrollment.cancelReason ? 'tooltip tooltip-top cursor-help' : '' }}"
+                                    {% if enrollment.cancelReason %}data-tip="Motif : {{ enrollment.cancelReason }}"{% endif %}
+                                >
+                                    <span class="badge badge-error badge-outline badge-sm gap-1">
+                                        <span>Annulée</span>
+                                        {% if enrollment.cancelReason %}
+                                            {{ ux_icon('lucide:info', {class: 'h-3 w-3'}) }}
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            {% else %}
+                                <span class="badge badge-success badge-outline badge-sm">Payée</span>
+                            {% endif %}
+                        </td>
+                        {# actions #}
+                        <td class="text-right">
+                            {% if enrollment.status != 'cancelled' %}
+                                <button
+                                    type="button"
+                                    onclick="document.getElementById('cancel-enrollment-modal-{{ enrollment.id }}').showModal()"
+                                    class="btn btn-outline btn-error btn-xs rounded-full px-3 font-semibold"
+                                >
+                                    Annuler
+                                </button>
+
+                                <dialog id="cancel-enrollment-modal-{{ enrollment.id }}" class="modal text-left">
+                                    <div class="modal-box max-w-md">
+                                        <form method="dialog">
+                                            <button class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3">✕</button>
+                                        </form>
+                                        <h3 class="text-lg font-extrabold">Annuler l’inscription</h3>
+                                        <p class="mt-1 text-xs text-base-content/65">
+                                            Facture <strong>{{ enrollment.invoiceNumber }}</strong> — {{ enrollment.user.firstName }} {{ enrollment.user.lastName }}
+                                        </p>
+                                        <form method="post" action="{{ path('admin_enrollments_cancel', {id: enrollment.id}) }}" class="mt-4 space-y-4">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('cancel_enrollment_' ~ enrollment.id) }}">
+                                            <div>
+                                                <label class="label pb-1 text-sm font-medium">Motif d’annulation</label>
+                                                <input type="text" name="cancel_reason" placeholder="Ex. Demande de remboursement de l'apprenant" class="input input-bordered w-full text-sm">
+                                            </div>
+                                            <div class="modal-action">
+                                                <button type="submit" class="btn btn-error btn-sm rounded-full px-5 font-semibold text-white">
+                                                    Confirmer l’annulation
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                    <form method="dialog" class="modal-backdrop"><button>Fermer</button></form>
+                                </dialog>
+                            {% else %}
+                                <form
+                                    method="post"
+                                    action="{{ path('admin_enrollments_reactivate', {id: enrollment.id}) }}"
+                                    class="inline"
+                                    onsubmit="return confirm('Voulez-vous vraiment réactiver l’inscription {{ enrollment.invoiceNumber }} ?');"
+                                >
+                                    <input type="hidden" name="_token" value="{{ csrf_token('reactivate_enrollment_' ~ enrollment.id) }}">
+                                    <button type="submit" class="btn btn-outline btn-success btn-xs rounded-full px-3 font-semibold">
+                                        Réactiver
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="7" class="py-8 text-center text-sm text-base-content/60">
+                            Aucune inscription trouvée pour ces critères.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {{ knp_pagination_render(pagination, 'partials/pagination.html.twig') }}
+{% endblock %}

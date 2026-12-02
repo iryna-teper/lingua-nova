@@ -1,0 +1,137 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Gestion des cours — Administration{% endblock %}
+
+{% block admin_body %}
+    {% import 'admin/partials/table_macros.html.twig' as table %}
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-extrabold tracking-tight">Gestion des cours</h1>
+            <p class="mt-1 text-sm text-base-content/65">
+                {{ pagination.getTotalItemCount }} formation(s) enregistrée(s)
+            </p>
+        </div>
+
+        <a href="{{ path('admin_courses_new') }}" class="btn btn-primary btn-sm rounded-full px-5 font-semibold">
+            {{ ux_icon('lucide:plus', {class: 'h-4 w-4'}) }}
+            <span>Ajoutez un cours</span>
+        </a>
+    </div>
+
+    <div class="overflow-x-auto rounded-2xl bg-base-100 shadow-sm ring-1 ring-base-300/80">
+        <table class="table">
+                        <thead>
+                <tr class="border-b border-base-300/80 bg-base-200/50 text-xs uppercase tracking-wider text-base-content/65">
+                    <th>Image</th>
+                    {{ table.sortable_th(pagination, 'Nom', 'c.name') }}
+                    {{ table.sortable_th(pagination, 'Catégorie', 'cat.name') }}
+                    {{ table.sortable_th(pagination, 'Level', 'lvl.name') }}
+                    <th>Durée</th>
+                    {{ table.sortable_th(pagination, 'Prix', 'c.price') }}
+                    {{ table.sortable_th(pagination, 'Statut', 'c.isPublished') }}
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in pagination %}
+                    <tr class="hover:bg-base-200/40 {{ not course.published ? 'opacity-60' : '' }}">
+                        <td>
+                            <div class="h-12 w-16 overflow-hidden rounded-lg bg-base-200">
+                                {% if course.image %}
+                                    <img
+                                        src="{{ asset('uploads/courses/' ~ course.image) }}"
+                                        alt="{{ course.name }}"
+                                        class="h-full w-full object-cover"
+                                    >
+                                {% else %}
+                                    <div class="flex h-full w-full items-center justify-center text-base-content/40">
+                                        {{ ux_icon('lucide:book-open', {class: 'h-5 w-5'}) }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </td>
+
+                        <td class="font-bold">{{ course.name }}</td>
+                        <td class="text-sm text-base-content/75">{{ course.category.name }}</td>
+                        <td><span class="badge badge-ghost badge-sm">{{ course.level.name }}</span></td>
+                        <td class="text-sm text-base-content/75">{{ course.duration }}</td>
+                        <td class="text-sm font-semibold">{{ course.price|number_format(2, ',', ' ') }} €</td>
+
+                        <td>
+                            {% if course.published %}
+                                <span class="badge badge-success badge-outline badge-sm">Visible</span>
+                            {% else %}
+                                <span class="badge badge-ghost badge-sm">Masqué</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-right">
+                            <div class="inline-flex items-center gap-1.5">
+                                <a
+                                    href="{{ path('admin_courses_edit', {id: course.id}) }}"
+                                    class="btn btn-ghost btn-xs tooltip tooltip-left"
+                                    data-tip="Modifier le cours"
+                                >
+                                    {{ ux_icon('lucide:pencil', {class: 'h-4 w-4 text-base-content/75'}) }}
+                                </a>
+
+                                <form method="post" action="{{ path('admin_courses_toggle_status', {id: course.id}) }}" class="inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('toggle_course_' ~ course.id) }}">
+                                    <button
+                                        type="submit"
+                                        class="btn btn-ghost btn-xs tooltip tooltip-left"
+                                        data-tip="{{ course.published ? 'Masquer le cours' : 'Afficher le cours' }}"
+                                    >
+                                        {{ ux_icon(course.published ? 'lucide:eye' : 'lucide:eye-off', {class: 'h-4 w-4 text-base-content/75'}) }}
+                                    </button>
+                                </form>
+
+                                <button
+                                    type="button"
+                                    onclick="document.getElementById('delete-course-modal-{{ course.id }}').showModal()"
+                                    class="btn btn-ghost btn-xs tooltip tooltip-left"
+                                    data-tip="Supprimer le cours"
+                                >
+                                    {{ ux_icon('lucide:trash-2', {class: 'h-4 w-4 text-error/80'}) }}
+                                </button>
+
+                                <dialog id="delete-course-modal-{{ course.id }}" class="modal text-left">
+                                    <div class="modal-box max-w-md">
+                                        <form method="dialog">
+                                            <button class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3">✕</button>
+                                        </form>
+                                        <h3 class="text-lg font-extrabold">Supprimer la formation</h3>
+                                        <p class="mt-1 text-xs text-base-content/65">
+                                            Formation : <strong>{{ course.name }}</strong>
+                                        </p>
+                                        <form method="post" action="{{ path('admin_courses_delete', {id: course.id}) }}" class="mt-4 space-y-4">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete_course_' ~ course.id) }}">
+                                            <div>
+                                                <label class="label pb-1 text-sm font-medium">Motif de suppression (journal d'audit)</label>
+                                                <input type="text" name="reason" placeholder="Ex. Programme obsolète" class="input input-bordered w-full text-sm">
+                                            </div>
+                                            <div class="modal-action">
+                                                <button type="submit" class="btn btn-error btn-sm rounded-full px-5 font-semibold text-white">
+                                                    Supprimer définitivement
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                    <form method="dialog" class="modal-backdrop"><button>Fermer</button></form>
+                                </dialog>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="8" class="py-8 text-center text-sm text-base-content/60">
+                            Aucune formation enregistrée.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {{ knp_pagination_render(pagination, 'partials/pagination.html.twig') }}
+{% endblock %}

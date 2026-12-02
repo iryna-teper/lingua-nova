@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Facture {{ enrollment.invoiceNumber }}</title>
+    <style>
+        body {
+            font-family: DejaVu Sans, sans-serif;
+            font-size: 12px;
+            color: #1e293b;
+            line-height: 1.5;
+            margin: 30px;
+        }
+        .header {
+            border-bottom: 2px solid #2563eb;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        .header table {
+            width: 100%;
+        }
+        .brand {
+            font-size: 22px;
+            font-weight: bold;
+            color: #1e3a8a;
+        }
+        .invoice-title {
+            text-align: right;
+            font-size: 18px;
+            font-weight: bold;
+            color: #0f172a;
+        }
+        .invoice-meta {
+            text-align: right;
+            font-size: 11px;
+            color: #475569;
+        }
+        .boxes {
+            width: 100%;
+            margin-bottom: 25px;
+        }
+        .boxes td {
+            width: 48%;
+            vertical-align: top;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 12px 15px;
+        }
+        .box-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: #64748b;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        .items-table th {
+            background-color: #1e3a8a;
+            color: #ffffff;
+            text-align: left;
+            padding: 10px 12px;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+        .items-table td {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 12px;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .total-box {
+            margin-top: 20px;
+            text-align: right;
+        }
+        .total-amount {
+            font-size: 16px;
+            font-weight: bold;
+            color: #1e3a8a;
+        }
+        .status-paid {
+            display: inline-block;
+            padding: 4px 10px;
+            background-color: #dcfce7;
+            color: #166534;
+            font-weight: bold;
+            font-size: 11px;
+            border-radius: 4px;
+        }
+        .status-cancelled {
+            display: inline-block;
+            padding: 4px 10px;
+            background-color: #fee2e2;
+            color: #991b1b;
+            font-weight: bold;
+            font-size: 11px;
+            border-radius: 4px;
+        }
+        .footer {
+            margin-top: 45px;
+            border-top: 1px solid #cbd5e1;
+            padding-top: 12px;
+            font-size: 10px;
+            color: #64748b;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <table>
+            <tr>
+                <td>
+                    <div class="brand">LinguaNova</div>
+                    <div>Centre de formation linguistique</div>
+                </td>
+                <td>
+                    <div class="invoice-title">FACTURE</div>
+                    <div class="invoice-meta">
+                        N° : <strong>{{ enrollment.invoiceNumber }}</strong><br>
+                        Date d'émission : {{ enrollment.createdAt|date('d/m/Y') }}
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <table class="boxes">
+        <tr>
+            <td>
+                <div class="box-label">Émetteur</div>
+                <strong>LinguaNova ASBL</strong><br>
+                Rue de Fer 42, 5000 Namur<br>
+                Belgique<br>
+                contact@linguanova.com
+            </td>
+            <td style="width: 4%; background: none; border: none;"></td>
+            <td>
+                <div class="box-label">Facturé à</div>
+                <strong>{{ enrollment.user.firstName }} {{ enrollment.user.lastName }}</strong><br>
+                E-mail : {{ enrollment.user.email }}<br>
+                Mode de paiement : {{ enrollment.paymentMethod ?? 'Carte bancaire' }}
+            </td>
+        </tr>
+    </table>
+
+    <table class="items-table">
+        <thead>
+            <tr>
+                <th>Désignation de la formation</th>
+                <th>Catégorie / Niveau</th>
+                <th>Durée</th>
+                <th class="text-right">Montant TTC</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>{{ enrollment.course.name }}</strong></td>
+                <td>{{ enrollment.course.category.name }} — {{ enrollment.course.level.name }}</td>
+                <td>{{ enrollment.course.duration }}</td>
+                <td class="text-right"><strong>{{ enrollment.price|number_format(2, ',', ' ') }} €</strong></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="total-box">
+        <p class="total-amount">Total payé TTC : {{ enrollment.price|number_format(2, ',', ' ') }} €</p>
+        <p>
+            Statut :
+            {% if enrollment.status == 'cancelled' %}
+                <span class="status-cancelled">ANNULÉE ({{ enrollment.cancelledAt ? enrollment.cancelledAt|date('d/m/Y') : '' }})</span>
+            {% else %}
+                <span class="status-paid">PAYÉE{{ enrollment.paidAt ? ' le ' ~ enrollment.paidAt|date('d/m/Y') : '' }}</span>
+            {% endif %}
+        </p>
+        {% if enrollment.status == 'cancelled' and enrollment.cancelReason %}
+            <p style="font-size: 11px; color: #991b1b;">Motif d'annulation : {{ enrollment.cancelReason }}</p>
+        {% endif %}
+    </div>
+
+    <div class="footer">
+        LinguaNova — Document généré électroniquement. Merci pour votre confiance.
+    </div>
+</body>
+</html>

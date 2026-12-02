@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ parent() }}Contact{% endblock %}
+
+{% block body %}
+    <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+        <div class="mb-8">
+            <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">Contactez-nous</h1>
+            <p class="mt-2 max-w-2xl text-sm leading-relaxed text-base-content/70 sm:text-base">
+                Une question sur nos formations linguistiques, les niveaux ou les inscriptions ? Sélectionnez un administrateur et envoyez-nous votre demande.
+            </p>
+        </div>
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <div class="rounded-3xl bg-base-100 p-6 shadow-sm ring-1 ring-base-300/80 sm:p-8 lg:col-span-8">
+                <h2 class="text-xl font-bold tracking-tight">Envoyer un message</h2>
+
+                {{ form_start(form, {attr: {class: 'mt-6 space-y-4', novalidate: 'novalidate'}}) }}
+                {{ form_row(form.recipient) }}
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {{ form_row(form.fullName, {attr: {placeholder: 'Ex. Sophie Martin'}}) }}
+                    {{ form_row(form.email, {attr: {placeholder: 'sophie@exemple.be'}}) }}
+                </div>
+
+                {{ form_row(form.subject, {attr: {placeholder: 'Demande de renseignements sur un cours'}}) }}
+                {{ form_row(form.message, {attr: {placeholder: 'Précisez votre demande...', class: 'leading-relaxed'}}) }}
+
+                <div class="pt-2">
+                    <button type="submit" class="btn btn-primary rounded-full px-7 font-semibold">
+                        {{ ux_icon('lucide:send', {class: 'h-4 w-4'}) }}
+                        <span>Envoyer le message</span>
+                    </button>
+                </div>
+                {{ form_end(form) }}
+            </div>
+            <aside class="space-y-4 lg:col-span-4">
+                <div class="rounded-3xl bg-base-100 p-6 shadow-sm ring-1 ring-base-300/80">
+                    <h3 class="text-base font-bold tracking-tight">Informations pratiques</h3>
+                    <p class="mt-1 text-xs text-base-content/65">
+                        Notre équipe pédagogique vous répond sous 24 à 48 heures ouvrées.
+                    </p>
+                    <div class="mt-5 space-y-4 text-sm">
+                        <div class="flex items-start gap-3">
+                            {{ ux_icon('lucide:map-pin', {class: 'mt-0.5 h-4 w-4 shrink-0 text-primary'}) }}
+                            <div>
+                                <p class="font-semibold">Centre LinguaNova</p>
+                                <p class="text-base-content/70">Rue de Fer 42, 5000 Namur</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            {{ ux_icon('lucide:mail', {class: 'mt-0.5 h-4 w-4 shrink-0 text-primary'}) }}
+                            <div>
+                                <p class="font-semibold">Secrétariat</p>
+                                <p class="text-base-content/70">contact@linguanova.com</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            {{ ux_icon('lucide:clock', {class: 'mt-0.5 h-4 w-4 shrink-0 text-primary'}) }}
+                            <div>
+                                <p class="font-semibold">Horaires d’accueil</p>
+                                <p class="text-base-content/70">Lundi – Vendredi : 09h00 – 17h30</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </section>
+{% endblock %}

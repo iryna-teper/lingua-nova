@@ -1,0 +1,344 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ parent() }}{{ course.name }}{% endblock %}
+
+{% block body %}
+    <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+        {# retour à la liste des formations #}
+        <div class="mb-6">
+            <a href="{{ path('app_courses') }}" class="btn btn-ghost btn-sm gap-2 rounded-full px-3">
+                <span>←</span>
+                <span>Retour aux formations</span>
+            </a>
+        </div>
+
+        {# Principal card of the course #}
+        <div class="overflow-hidden rounded-3xl bg-base-100 shadow-sm ring-1 ring-base-300/80">
+            <div class="grid grid-cols-1 lg:grid-cols-12">
+                <div class="flex items-center justify-center bg-base-200/60 p-4 sm:p-6 lg:col-span-5">
+                    {% if course.image %}
+                        <img
+                            src="{{ asset('uploads/courses/' ~ course.image) }}"
+                            alt="{{ course.name }}"
+                            class="max-h-80 w-full rounded-2xl object-contain"
+                        >
+                    {% else %}
+                        <div class="flex h-64 w-full items-center justify-center rounded-2xl bg-base-200 text-primary/40">
+                            {{ ux_icon('lucide:book-open', {class: 'h-16 w-16'}) }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="flex flex-col justify-between p-6 sm:p-8 lg:col-span-7">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <a href="{{ path('app_courses', {category: course.category.slug}) }}" class="badge badge-primary badge-outline font-medium">
+                                {{ course.category.name }}
+                            </a>
+
+                            <div class="tooltip tooltip-bottom" data-tip="{{ course.level.prerequisite ?? 'Aucune connaissance préalable nécessaire' }}">
+                                <span class="badge badge-ghost cursor-help font-medium">
+                                    Niveau : {{ course.level.name }}
+                                </span>
+                            </div>
+
+                            {% if averageRating is not null %}
+                                <span class="badge badge-warning badge-outline font-semibold">
+                                    ★ {{ averageRating }} / 5 ({{ comments|length }})
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <h1 class="mt-4 text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl lg:text-4xl">
+                            {{ course.name }}
+                        </h1>
+
+                        <p class="mt-3 text-base leading-relaxed text-base-content/75">
+                            {{ course.smallDescription }}
+                        </p>
+
+                        <div class="mt-6 grid grid-cols-2 gap-4 rounded-2xl bg-base-200/70 p-4 sm:grid-cols-3">
+                            <div>
+                                <span class="block text-xs uppercase tracking-wider text-base-content/60">Tarif</span>
+                                <span class="text-xl font-extrabold text-primary">
+                                    {{ course.price|number_format(2, ',', ' ') }} €
+                                </span>
+                            </div>
+                            <div>
+                                <span class="block text-xs uppercase tracking-wider text-base-content/60">Durée</span>
+                                <span class="text-base font-bold">{{ course.duration }}</span>
+                            </div>
+                            <div class="col-span-2 sm:col-span-1">
+                                <span class="block text-xs uppercase tracking-wider text-base-content/60">Ajouté le</span>
+                                <span class="text-base font-bold">{{ course.createdAt|date('d/m/Y') }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {# Actions buttons #}
+                    <div class="mt-8 flex flex-wrap items-center gap-3 border-t border-base-300/70 pt-6">
+                        {% if app.user %}
+                            {% if userEnrollment and userEnrollment.status != 'cancelled' %}
+                                <div role="alert" class="alert alert-success py-2.5 text-sm">
+                                    {{ ux_icon('lucide:check-circle', {class: 'h-5 w-5 shrink-0'}) }}
+                                    <span>
+                                        Vous êtes déjà inscrit à cette formation (Facture <strong>{{ userEnrollment.invoiceNumber }}</strong>).
+                                    </span>
+                                </div>
+                            {% elseif inCart %}
+                                <a href="{{ path('app_cart_index') }}" class="btn btn-secondary rounded-full px-6 font-semibold">
+                                    {{ ux_icon('lucide:shopping-bag', {class: 'h-4 w-4'}) }}
+                                    <span>Déjà dans le panier — Finaliser</span>
+                                </a>
+                            {% else %}
+                                <form method="post" action="{{ path('app_cart_add', {id: course.id}) }}" class="inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('add_to_cart_' ~ course.id) }}">
+                                    <button type="submit" class="btn btn-primary rounded-full px-6 font-semibold">
+                                        {{ ux_icon('lucide:shopping-bag', {class: 'h-4 w-4'}) }}
+                                        <span>Ajouter au panier</span>
+                                    </button>
+                                </form>
+                            {% endif %}
+                        {% else %}
+                            <a href="{{ path('app_login') }}" class="btn btn-primary rounded-full px-6 font-semibold">
+                                Se connecter pour s'inscrire
+                            </a>
+                        {% endif %}
+
+                        <a
+                            href="{{ path('app_course_program_pdf', {slug: course.slug}) }}"
+                            target="_blank"
+                            class="btn btn-outline rounded-full px-5 font-medium"
+                        >
+                            {{ ux_icon('lucide:file-text', {class: 'h-4 w-4'}) }}
+                            <span>Télécharger le programme (PDF)</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {# notification #}
+        {% if existingComment and existingComment.disabled %}
+            <div role="alert" class="alert alert-warning mt-8 text-sm shadow-sm">
+                {{ ux_icon('lucide:alert-triangle', {class: 'h-5 w-5 shrink-0'}) }}
+                <div>
+                    <p class="font-bold">Votre commentaire sur cette formation a été temporairement désactivé par un modérateur :</p>
+                    <p class="mt-0.5">{{ existingComment.moderationMessage }}</p>
+                    <p class="mt-1 text-xs opacity-80">
+                        Ouvrez l’onglet <strong>« Modifier mon commentaire »</strong> ci-dessous pour le reformuler et le republier.
+                    </p>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="mt-10">
+            <div role="tablist" class="tabs tabs-lift">
+                {#Profile #}
+                <input
+                    type="radio"
+                    name="course_tabs"
+                    role="tab"
+                    class="tab font-semibold"
+                    aria-label="Profile"
+                    checked
+                >
+                <div role="tabpanel" class="tab-content rounded-box border-base-300 bg-base-100 p-6 sm:p-8">
+                    <h2 class="text-xl font-bold tracking-tight">Présentation générale</h2>
+                    <p class="mt-3 text-sm leading-relaxed text-base-content/80 sm:text-base">
+                        {{ course.smallDescription }}
+                    </p>
+
+                    <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div class="rounded-2xl bg-base-200/70 p-4">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-base-content/60">Catégorie</span>
+                            <p class="mt-1 font-bold">{{ course.category.name }}</p>
+                            {% if course.category.description %}
+                                <p class="mt-1 text-sm text-base-content/75">{{ course.category.description }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="rounded-2xl bg-base-200/70 p-4">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-base-content/60">Niveau &amp; Prérequis</span>
+                            <p class="mt-1 font-bold">{{ course.level.name }}</p>
+                            <p class="mt-1 text-sm text-base-content/75">
+                                {{ course.level.prerequisite ?? 'Aucune connaissance préalable nécessaire.' }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                {#Détail #}
+                <input
+                    type="radio"
+                    name="course_tabs"
+                    role="tab"
+                    class="tab font-semibold"
+                    aria-label="Détail"
+                >
+                <div role="tabpanel" class="tab-content rounded-box border-base-300 bg-base-100 p-6 sm:p-8">
+                    <h2 class="text-xl font-bold tracking-tight">Description complète</h2>
+                    <div class="mt-4 whitespace-pre-line text-sm leading-relaxed text-base-content/80 sm:text-base">
+                        {{ course.fullDescription }}
+                    </div>
+
+                    {# telecharger le programme #}
+                    <div class="mt-6">
+                        <a
+                            href="{{ path('app_course_program_pdf', {slug: course.slug}) }}"
+                            target="_blank"
+                            class="btn btn-primary btn-sm rounded-full px-5 font-semibold"
+                        >
+                            {{ ux_icon('lucide:file-text', {class: 'h-4 w-4'}) }}
+                            <span>Télécharger le programme</span>
+                        </a>
+                    </div>
+                    </div>
+
+                {# Commentaires #}
+                <input
+                    type="radio"
+                    name="course_tabs"
+                    role="tab"
+                    class="tab font-semibold"
+                    aria-label="Commentaires ({{ comments|length }})"
+                >
+                <div role="tabpanel" class="tab-content rounded-box border-base-300 bg-base-100 p-6 sm:p-8">
+                    <h2 class="text-xl font-bold tracking-tight">Commentaires des abonnés</h2>
+
+                    {# Note globale#}
+                    <div class="mt-4 rounded-2xl bg-base-200/70 p-4">
+                        {% if averageRating is not null %}
+                            {% set roundedGlobal = averageRating|round %}
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-sm font-semibold">Note globale :</span>
+                                <div class="inline-flex items-center gap-0.5" aria-label="Note globale {{ averageRating }} sur 5">
+                                    {% for i in 1..5 %}
+                                        {{ ux_icon('lucide:star', {
+                                            class: i <= roundedGlobal ? 'h-4 w-4 fill-warning text-warning' : 'h-4 w-4 text-base-content/25'
+                                        }) }}
+                                    {% endfor %}
+                                </div>
+                                <span class="text-sm font-bold">({{ averageRating }} / 5)</span>
+                            </div>
+                            <p class="mt-1 text-xs text-base-content/60">
+                                Calculée sur {{ comments|length }} {{ comments|length > 1 ? 'commentaires' : 'commentaire' }}
+                            </p>
+                        {% else %}
+                            <p class="text-sm text-base-content/70">
+                                Aucune évaluation pour le moment.
+                            </p>
+                        {% endif %}
+                    </div>
+
+                    {# Liste des commentaires #}
+                    <div class="mt-6 divide-y divide-base-300/70">
+                        {% for comment in comments %}
+                            <div class="flex items-start gap-4 py-5 first:pt-0 last:pb-0">
+                                {# Avatar utilisateur #}
+                                <div class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-xs font-bold text-primary-content">
+                                    {% if comment.user.image %}
+                                        <img
+                                            src="{{ asset('uploads/users/' ~ comment.user.image) }}"
+                                            alt="{{ comment.user.firstName }}"
+                                            class="h-full w-full object-cover"
+                                        >
+                                    {% else %}
+                                        <span>{{ comment.user.firstName|first|upper }}{{ comment.user.lastName|first|upper }}</span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-sm font-bold">
+                                        {{ comment.createdAt|date('d/m/Y') }} — {{ comment.user.firstName }} {{ comment.user.lastName }}
+                                    </p>
+
+                                    <p class="mt-1.5 text-sm leading-relaxed text-base-content/85">
+                                        {{ comment.content }}
+                                    </p>
+
+                                    <div class="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs text-base-content/70">
+                                        <span>Évaluation de {{ comment.user.firstName }} :</span>
+                                        <div class="inline-flex items-center gap-0.5" aria-label="{{ comment.rating }} sur 5">
+                                            {% for i in 1..5 %}
+                                                {{ ux_icon('lucide:star', {
+                                                    class: i <= comment.rating ? 'h-3.5 w-3.5 fill-warning text-warning' : 'h-3.5 w-3.5 text-base-content/25'
+                                                }) }}
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+
+                                    {# Réponse publique de l'administration de l'école #}
+                                    {% if comment.adminReply %}
+                                        <div class="mt-3 rounded-2xl border-l-4 border-primary bg-base-200/70 p-3.5 text-sm">
+                                            <div class="flex items-center justify-between gap-2 text-xs font-bold text-primary">
+                                                <span>Réponse de l’équipe LinguaNova</span>
+                                                {% if comment.adminRepliedAt %}
+                                                    <span class="font-normal text-base-content/55">{{ comment.adminRepliedAt|date('d/m/Y') }}</span>
+                                                {% endif %}
+                                            </div>
+                                            <p class="mt-1 leading-relaxed text-base-content/85">
+                                                {{ comment.adminReply }}
+                                            </p>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% else %}
+                            <p class="py-4 text-sm text-base-content/70">
+                                Aucun avis n’a encore été publié pour cette formation. Soyez le premier à partager votre retour !
+                            </p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                {# Postez / Modifier un commentaire #}
+                <input
+                    type="radio"
+                    name="course_tabs"
+                    role="tab"
+                    class="tab font-semibold"
+                    aria-label="{{ existingComment and existingComment.disabled ? 'Modifier mon commentaire' : 'Postez un commentaire' }}"
+                    {% if commentForm is not null and not commentForm.vars.valid %}checked{% endif %}
+                >
+                <div role="tabpanel" class="tab-content rounded-box border-base-300 bg-base-100 p-6 sm:p-8">
+                    <h2 class="text-xl font-bold tracking-tight">
+                        {{ existingComment and existingComment.disabled ? 'Reformuler votre avis' : 'Publier votre avis' }}
+                    </h2>
+
+                    {% if not app.user %}
+                        <div role="alert" class="alert alert-info mt-4 text-sm">
+                            {{ ux_icon('lucide:info', {class: 'h-5 w-5 shrink-0'}) }}
+                            <span>
+                                Vous devez être connecté pour publier un commentaire.
+                                <a href="{{ path('app_login') }}" class="link font-semibold underline">Se connecter</a>
+                            </span>
+                        </div>
+                    {% elseif alreadyCommented %}
+                        <div role="alert" class="alert alert-warning mt-4 text-sm">
+                            {{ ux_icon('lucide:info', {class: 'h-5 w-5 shrink-0'}) }}
+                            <span>Vous avez déjà publié un avis pour cette formation.</span>
+                        </div>
+                    {% elseif commentForm is not null %}
+                        {% if existingComment and existingComment.disabled %}
+                            <div role="alert" class="alert alert-warning mt-4 text-sm">
+                                {{ ux_icon('lucide:alert-triangle', {class: 'h-5 w-5 shrink-0'}) }}
+                                <div>
+                                    <p class="font-semibold">Motif de modération :</p>
+                                    <p>{{ existingComment.moderationMessage }}</p>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                            {{ form_start(commentForm, {attr: {class: 'mt-5 max-w-xl space-y-4', novalidate: 'novalidate'}}) }}
+                            {{ form_row(commentForm.rating) }}
+                            {{ form_row(commentForm.content) }}
+
+                            <button type="submit" class="btn btn-primary rounded-full px-6 font-semibold">
+                                {{ existingComment and existingComment.disabled ? 'Modifier et republier mon avis' : 'Envoyer mon avis' }}
+                            </button>
+                        {{ form_end(commentForm) }}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

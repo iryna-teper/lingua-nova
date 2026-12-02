@@ -27,4 +27,6 @@ return [
     '@hotwired/stimulus' => ['version' => '3.2.2'],
     '@symfony/stimulus-bundle' => ['path' => './vendor/symfony/stimulus-bundle/assets/dist/loader.js'],
     '@hotwired/turbo' => ['version' => '8.0.23'],
+    'daisyui' => ['version' => '5.8.2'],
+    #'daisyui/daisyui.min.css' => ['version' => '5.8.2', 'type' => 'css'],
 ];

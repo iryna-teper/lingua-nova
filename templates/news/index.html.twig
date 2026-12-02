@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ parent() }}Actualités{% endblock %}
+
+{% block body %}
+    <section class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+        <div class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+                <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">
+                    Nos dernières actualités
+                </h1>
+                <p class="mt-2 text-sm text-base-content/70 sm:text-base">
+                    Suivez la vie du centre LinguaNova, nos nouveaux parcours et nos événements linguistiques.
+                </p>
+            </div>
+
+            <span class="text-sm font-medium text-base-content/60">
+                {{ pagination.getTotalItemCount }} {{ pagination.getTotalItemCount > 1 ? 'actualités' : 'actualité' }}
+            </span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {% for news in pagination %}
+                {{ include('news/card.html.twig') }}
+            {% else %}
+                <div class="col-span-full rounded-2xl bg-base-100 p-10 text-center shadow-sm ring-1 ring-base-300/80">
+                    <p class="text-base-content/70">Aucune actualité publiée pour le moment.</p>
+                </div>
+            {% endfor %}
+        </div>
+
+        {{ knp_pagination_render(pagination, 'partials/pagination.html.twig') }}
+    </section>
+{% endblock %}

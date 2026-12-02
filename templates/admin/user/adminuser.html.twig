@@ -1,0 +1,155 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Gestion des utilisateurs — Administration{% endblock %}
+
+{% block admin_body %}
+    {% import 'admin/partials/table_macros.html.twig' as table %}
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-extrabold tracking-tight">Gestion des utilisateurs</h1>
+            <p class="mt-1 text-sm text-base-content/65">
+                {{ pagination.getTotalItemCount }} compte(s) enregistré(s) sur la plateforme
+            </p>
+        </div>
+
+        <a href="{{ path('admin_users_new') }}" class="btn btn-primary btn-sm rounded-full px-5 font-semibold">
+            {{ ux_icon('lucide:user-plus', {class: 'h-4 w-4'}) }}
+            <span>Ajoutez un utilisateur</span>
+        </a>
+    </div>
+
+    <div class="overflow-x-auto rounded-2xl bg-base-100 shadow-sm ring-1 ring-base-300/80">
+        <table class="table">
+                        <thead>
+                <tr class="border-b border-base-300/80 bg-base-200/50 text-xs uppercase tracking-wider text-base-content/65">
+                    {{ table.sortable_th(pagination, 'Utilisateur', 'u.firstName') }}
+                    <th>Rôle</th>
+                    {{ table.sortable_th(pagination, 'Inscription', 'u.createdAt') }}
+                    {{ table.sortable_th(pagination, 'Statut', 'u.isDisabled') }}
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in pagination %}
+                    {% set isAdmin = 'ROLE_ADMIN' in user.roles %}
+                    <tr class="hover:bg-base-200/40 {{ user.disabled ? 'opacity-60' : '' }}">
+                        <td>
+                            <div class="flex items-center gap-3">
+                                <div class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-base-200 text-xs font-bold text-base-content/75">
+                                    {% if user.image %}
+                                        <img src="{{ asset('uploads/users/' ~ user.image) }}" alt="{{ user.firstName }}" class="h-full w-full object-cover">
+                                    {% else %}
+                                        <span>{{ user.firstName|first|upper }}{{ user.lastName|first|upper }}</span>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <div class="font-bold">{{ user.firstName }} {{ user.lastName }}</div>
+                                    <div class="text-xs text-base-content/60">{{ user.email }}</div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            {% if isAdmin %}
+                                <span class="badge badge-primary badge-outline badge-sm font-medium">Administrateur</span>
+                            {% else %}
+                                <span class="badge badge-ghost badge-sm">Apprenant</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-sm text-base-content/75">
+                            {{ user.createdAt|date('d/m/Y') }}
+                        </td>
+
+                        <td>
+                            {% if user.disabled %}
+                                <span class="badge badge-ghost badge-sm">Masqué</span>
+                            {% else %}
+                                <span class="badge badge-success badge-outline badge-sm">Actif</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-right">
+                            {% if user != app.user %}
+                                <div class="inline-flex items-center gap-1.5">
+                                    {# Promouvoir / Rétrograder #}
+                                    <form method="post" action="{{ path('admin_users_toggle_role', {id: user.id}) }}" class="inline">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('toggle_role_' ~ user.id) }}">
+                                        <button
+                                            type="submit"
+                                            class="btn btn-ghost btn-xs tooltip tooltip-left"
+                                            data-tip="{{ isAdmin ? 'Retirer le rôle admin' : 'Promouvoir administrateur' }}"
+                                        >
+                                            {{ ux_icon(isAdmin ? 'lucide:shield-off' : 'lucide:shield', {class: 'h-4 w-4 text-base-content/75'}) }}
+                                        </button>
+                                    </form>
+
+                                    {# Masquer / Afficher #}
+                                    {% if not isAdmin %}
+                                        
+                                    {% if not user.disabled %}
+                                        <button
+                                            type="button"
+                                            onclick="document.getElementById('disable-user-modal-{{ user.id }}').showModal()"
+                                            class="btn btn-ghost btn-xs tooltip tooltip-left"
+                                            data-tip="Masquer (désactiver le compte)"
+                                        >
+                                            {{ ux_icon('lucide:eye', {class: 'h-4 w-4 text-base-content/75'}) }}
+                                        </button>
+
+                                        <dialog id="disable-user-modal-{{ user.id }}" class="modal text-left">
+                                            <div class="modal-box max-w-md">
+                                                <form method="dialog">
+                                                    <button class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3">✕</button>
+                                                </form>
+                                                <h3 class="text-lg font-extrabold">Masquer le compte</h3>
+                                                <p class="mt-1 text-xs text-base-content/65">
+                                                    Utilisateur : {{ user.firstName }} {{ user.lastName }} ({{ user.email }})
+                                                </p>
+                                                <form method="post" action="{{ path('admin_users_toggle_status', {id: user.id}) }}" class="mt-4 space-y-4">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token('toggle_status_' ~ user.id) }}">
+                                                    <div>
+                                                        <label class="label pb-1 text-sm font-medium">Motif (enregistré dans le journal d'audit)</label>
+                                                        <input type="text" name="reason" placeholder="Ex. Compte inactif ou demande de l'utilisateur" class="input input-bordered w-full text-sm">
+                                                    </div>
+                                                    <div class="modal-action">
+                                                        <button type="submit" class="btn btn-primary btn-sm rounded-full px-5 font-semibold">
+                                                            Confirmer le masquage
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                            <form method="dialog" class="modal-backdrop"><button>Fermer</button></form>
+                                        </dialog>
+                                    {% else %}
+                                        <form method="post" action="{{ path('admin_users_toggle_status', {id: user.id}) }}" class="inline">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('toggle_status_' ~ user.id) }}">
+                                            <button
+                                                type="submit"
+                                                class="btn btn-ghost btn-xs tooltip tooltip-left"
+                                                data-tip="Afficher (activer le compte)"
+                                            >
+                                                {{ ux_icon('lucide:eye-off', {class: 'h-4 w-4 text-base-content/75'}) }}
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                <span class="text-xs text-base-content/45">Compte actuel</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="py-8 text-center text-sm text-base-content/60">
+                            Aucun utilisateur trouvé.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {{ knp_pagination_render(pagination, 'partials/pagination.html.twig') }}
+{% endblock %}

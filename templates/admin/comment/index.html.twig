@@ -1,0 +1,173 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Gestion des commentaires — Administration{% endblock %}
+
+{% block admin_body %}
+    {% import 'admin/partials/table_macros.html.twig' as table %}
+    <div class="mb-6">
+        <h1 class="text-2xl font-extrabold tracking-tight">Gestion des commentaires</h1>
+        <p class="mt-1 text-sm text-base-content/65">
+            {{ pagination.getTotalItemCount }} avis enregistré(s) sur les formations
+        </p>
+    </div>
+
+    <div class="overflow-x-auto rounded-2xl bg-base-100 shadow-sm ring-1 ring-base-300/80">
+        <table class="table">
+                        <thead>
+                <tr class="border-b border-base-300/80 bg-base-200/50 text-xs uppercase tracking-wider text-base-content/65">
+                    {{ table.sortable_th(pagination, 'Auteur', 'u.firstName') }}
+                    {{ table.sortable_th(pagination, 'Formation', 'c.name') }}
+                    {{ table.sortable_th(pagination, 'Note & Commentaire', 'cc.rating') }}
+                    {{ table.sortable_th(pagination, 'Statut', 'cc.isDisabled') }}
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for comment in pagination %}
+                    <tr class="hover:bg-base-200/40 {{ comment.disabled ? 'bg-base-200/30' : '' }}">
+                        <td class="align-top">
+                            <div class="font-bold">{{ comment.user.firstName }} {{ comment.user.lastName }}</div>
+                            <div class="text-xs text-base-content/60">{{ comment.user.email }}</div>
+                            <div class="mt-1 text-xs text-base-content/50">{{ comment.createdAt|date('d/m/Y H:i') }}</div>
+                        </td>
+
+                        <td class="align-top text-sm font-medium">
+                            {{ comment.course.name }}
+                        </td>
+
+                        <td class="max-w-md align-top">
+                            <div class="mb-1 text-xs font-semibold text-amber-600">
+                                {{ comment.rating }}/5 ★
+                            </div>
+                            <p class="text-sm leading-relaxed text-base-content/85">
+                                {{ comment.content }}
+                            </p>
+
+                            {% if comment.adminReply %}
+                                <div class="mt-2 rounded-xl border-l-2 border-primary/50 bg-base-200/60 p-2.5 text-xs text-base-content/80">
+                                    <span class="font-semibold text-primary">Réponse de l'école :</span>
+                                    {{ comment.adminReply }}
+                                </div>
+                            {% endif %}
+
+                            {% if comment.disabled and comment.moderationMessage %}
+                                <div class="mt-2 rounded-xl border border-warning/30 bg-warning/10 p-2.5 text-xs text-base-content/80">
+                                    <span class="font-semibold">Avertissement envoyé :</span>
+                                    {{ comment.moderationMessage }}
+                                </div>
+                            {% endif %}
+                        </td>
+
+                        <td class="align-top">
+                            {% if comment.disabled %}
+                                <span class="badge badge-warning badge-outline badge-sm">Désactivé</span>
+                            {% else %}
+                                <span class="badge badge-success badge-outline badge-sm">Publié</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="align-top text-right">
+                            <div class="inline-flex flex-wrap justify-end gap-1.5">
+                                <button
+                                    type="button"
+                                    onclick="document.getElementById('reply-modal-{{ comment.id }}').showModal()"
+                                    class="btn btn-ghost btn-xs gap-1 rounded-full"
+                                >
+                                    {{ ux_icon('lucide:reply', {class: 'h-3.5 w-3.5 text-primary'}) }}
+                                    <span>{{ comment.adminReply ? 'Modifier réponse' : 'Répondre' }}</span>
+                                </button>
+
+                                <dialog id="reply-modal-{{ comment.id }}" class="modal text-left">
+                                    <div class="modal-box max-w-lg">
+                                        <form method="dialog">
+                                            <button class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3">✕</button>
+                                        </form>
+                                        <h3 class="text-lg font-extrabold">Répondre publiquement à l’avis</h3>
+                                        <p class="mt-1 text-xs text-base-content/65">
+                                            Cette réponse sera visible par tous les visiteurs sous le commentaire de {{ comment.user.firstName }}.
+                                        </p>
+                                        <form method="post" action="{{ path('admin_comments_reply', {id: comment.id}) }}" class="mt-4 space-y-4">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('reply_comment_' ~ comment.id) }}">
+                                            <div>
+                                                <label class="label pb-1 text-sm font-medium">Réponse de l'équipe LinguaNova</label>
+                                                <textarea
+                                                    name="admin_reply"
+                                                    rows="4"
+                                                    class="textarea textarea-bordered w-full text-sm leading-relaxed"
+                                                    placeholder="Laissez vide pour supprimer la réponse..."
+                                                >{{ comment.adminReply ?? "Merci beaucoup pour votre retour ! Toute l'équipe pédagogique de LinguaNova est ravie de vous accompagner dans votre apprentissage." }}</textarea>
+                                            </div>
+                                            <div class="modal-action">
+                                                <button type="submit" class="btn btn-primary btn-sm rounded-full px-5 font-semibold">
+                                                    Enregistrer la réponse
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                    <form method="dialog" class="modal-backdrop"><button>Fermer</button></form>
+                                </dialog>
+
+                                {% if not comment.disabled %}
+                                    <button
+                                        type="button"
+                                        onclick="document.getElementById('moderate-modal-{{ comment.id }}').showModal()"
+                                        class="btn btn-outline btn-xs gap-1 rounded-full"
+                                    >
+                                        {{ ux_icon('lucide:eye-off', {class: 'h-3.5 w-3.5'}) }}
+                                        <span>Modérer</span>
+                                    </button>
+
+                                    <dialog id="moderate-modal-{{ comment.id }}" class="modal text-left">
+                                        <div class="modal-box max-w-lg">
+                                            <form method="dialog">
+                                                <button class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3">✕</button>
+                                            </form>
+                                            <h3 class="text-lg font-extrabold">Désactiver le commentaire</h3>
+                                            <p class="mt-1 text-xs text-base-content/65">
+                                                Auteur : {{ comment.user.firstName }} {{ comment.user.lastName }} ({{ comment.user.email }})
+                                            </p>
+                                            <form method="post" action="{{ path('admin_comments_disable', {id: comment.id}) }}" class="mt-4 space-y-4">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('moderate_comment_' ~ comment.id) }}">
+                                                <div>
+                                                    <label class="label pb-1 text-sm font-medium">Message d’avertissement à l’utilisateur</label>
+                                                    <textarea
+                                                        name="moderation_message"
+                                                        rows="4"
+                                                        required
+                                                        class="textarea textarea-bordered w-full text-sm leading-relaxed"
+                                                    >Votre commentaire ne respecte pas notre charte de courtoisie et a été temporairement désactivé. Merci de le reformuler afin qu’il puisse être publié.</textarea>
+                                                </div>
+                                                <div class="modal-action">
+                                                    <button type="submit" class="btn btn-primary btn-sm rounded-full px-5 font-semibold">
+                                                        Désactiver et avertir
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                        <form method="dialog" class="modal-backdrop"><button>Fermer</button></form>
+                                    </dialog>
+                                {% else %}
+                                    <form method="post" action="{{ path('admin_comments_enable', {id: comment.id}) }}" class="inline">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('enable_comment_' ~ comment.id) }}">
+                                        <button type="submit" class="btn btn-ghost btn-xs gap-1 rounded-full">
+                                            {{ ux_icon('lucide:eye', {class: 'h-3.5 w-3.5'}) }}
+                                            <span>Réactiver</span>
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="py-8 text-center text-sm text-base-content/60">
+                            Aucun commentaire trouvé.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {{ knp_pagination_render(pagination, 'partials/pagination.html.twig') }}
+{% endblock %}

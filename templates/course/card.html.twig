@@ -1,0 +1,59 @@
+<article class="flex min-w-0 flex-col overflow-hidden rounded-2xl bg-base-100 shadow-sm ring-1 ring-base-300/80 transition hover:-translate-y-1 hover:shadow-md">
+    <figure class="relative h-44 w-full shrink-0 overflow-hidden bg-base-200">
+        {% if course.image %}
+            <img
+                src="{{ asset('uploads/courses/' ~ course.image) }}"
+                alt="{{ course.name }}"
+                class="h-full w-full object-cover"
+            >
+        {% else %}
+            <div class="flex h-full w-full items-center justify-center text-primary/40">
+                {{ ux_icon('lucide:book-open', {class: 'h-12 w-12'}) }}
+            </div>
+        {% endif %}
+
+        {% if course.averageRating is not null %}
+            <span class="absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-base-100/95 px-2.5 py-1 text-xs font-bold shadow-sm backdrop-blur-xs">
+                {{ ux_icon('lucide:star', {class: 'h-3.5 w-3.5 fill-warning text-warning'}) }}
+                <span>{{ course.averageRating }}</span>
+                <span class="font-normal text-base-content/60">({{ course.publishedCommentsCount }})</span>
+            </span>
+        {% endif %}
+    </figure>
+
+    <div class="flex min-w-0 grow flex-col p-5">
+        <div class="flex flex-col items-start gap-1.5">
+            <span class="badge badge-primary badge-outline badge-sm font-medium">
+                {{ course.category.name }}
+            </span>
+
+            <div class="tooltip tooltip-right" data-tip="{{ course.level.prerequisite ?? 'Aucun prérequis' }}">
+                <span class="badge badge-ghost badge-sm cursor-help font-medium">
+                    {{ course.level.name }}
+                </span>
+            </div>
+        </div>
+
+        <h3 class="mt-3 text-lg font-bold leading-snug tracking-tight">
+            {{ course.name }}
+        </h3>
+
+        <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-base-content/70">
+            {{ course.smallDescription }}
+        </p>
+
+        <div class="mt-auto flex items-center justify-between gap-2 pt-5">
+            <div>
+                <span class="text-lg font-extrabold tracking-tight">
+                    {{ course.price|number_format(2, ',', ' ') }} €
+                </span>
+                <span class="block text-xs text-base-content/60">
+                    {{ course.duration }}
+                </span>
+            </div>
+            <a href="{{ path('app_course_show', {slug: course.slug}) }}" class="btn btn-primary btn-sm rounded-full px-4 font-semibold">
+                Voir la formation
+            </a>
+        </div>
+    </div>
+</article>

@@ -1,0 +1,74 @@
+<article class="flex flex-col justify-between rounded-2xl bg-base-100 p-6 shadow-sm ring-1 ring-base-300/80 transition hover:shadow-md">
+    <div class="flex items-start gap-4">
+        <div class="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-base-200">
+            {% if news.image %}
+                <img
+                    src="{{ asset('uploads/news/' ~ news.image) }}"
+                    alt="{{ news.name }}"
+                    class="h-full w-full object-cover"
+                >
+            {% else %}
+                <div class="flex h-full w-full items-center justify-center text-primary/50">
+                    {{ ux_icon('lucide:newspaper', {class: 'h-7 w-7'}) }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="min-w-0 flex-1">
+            <h2 class="text-base font-bold leading-snug tracking-tight sm:text-lg">
+                {{ news.name }} — <span class="font-normal text-base-content/65">{{ news.createdAt|date('d/m/Y') }}</span>
+            </h2>
+
+            <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-base-content/75">
+                {{ news.content }}
+            </p>
+        </div>
+    </div>
+
+    <div class="mt-4 flex justify-end">
+        <button
+            type="button"
+            onclick="document.getElementById('news-modal-{{ news.id }}').showModal()"
+            class="link link-primary text-sm font-semibold"
+        >
+            Lire la suite...
+        </button>
+    </div>
+
+    <dialog id="news-modal-{{ news.id }}" class="modal">
+        <div class="modal-box max-w-2xl">
+            <form method="dialog">
+                <button class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3" aria-label="Fermer">✕</button>
+            </form>
+
+            <h3 class="pr-8 text-xl font-extrabold tracking-tight">{{ news.name }}</h3>
+            <p class="mt-1 text-xs font-medium text-base-content/60">
+                {{ news.createdAt|date('d/m/Y') }}
+            </p>
+
+            {% if news.image %}
+                <figure class="mt-4 overflow-hidden rounded-2xl bg-base-200">
+                    <img
+                        src="{{ asset('uploads/news/' ~ news.image) }}"
+                        alt="{{ news.name }}"
+                        class="max-h-80 w-full object-cover"
+                    >
+                </figure>
+            {% endif %}
+
+            <div class="mt-4 whitespace-pre-line text-sm leading-relaxed text-base-content/85">
+                {{ news.content }}
+            </div>
+
+            <div class="modal-action">
+                <form method="dialog">
+                    <button class="btn btn-primary btn-sm rounded-full px-5 font-semibold">Fermer</button>
+                </form>
+            </div>
+        </div>
+
+        <form method="dialog" class="modal-backdrop">
+            <button>Fermer</button>
+        </form>
+    </dialog>
+</article>

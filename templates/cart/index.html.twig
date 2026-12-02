@@ -1,0 +1,137 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ parent() }}Mon panier{% endblock %}
+
+{% block body %}
+    <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h1 class="text-3xl font-extrabold tracking-tight">Mon panier de formations</h1>
+                <p class="mt-1 text-sm text-base-content/65">
+                    Vérifiez votre sélection avant de confirmer votre inscription.
+                </p>
+            </div>
+
+            <a href="{{ path('app_courses') }}" class="btn btn-ghost btn-sm gap-2 rounded-full px-4">
+                <span>←</span>
+                <span>Continuer mes recherches</span>
+            </a>
+        </div>
+
+        {% if courses is not empty %}
+            <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+                {# Liste des cours sélectionnés #}
+                <div class="space-y-4 lg:col-span-8">
+                    {% for course in courses %}
+                        <div class="flex flex-col justify-between gap-4 rounded-2xl bg-base-100 p-4 shadow-sm ring-1 ring-base-300/80 sm:flex-row sm:items-center sm:p-5">
+                            <div class="flex items-center gap-4">
+                                <div class="h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-base-200">
+                                    {% if course.image %}
+                                        <img
+                                            src="{{ asset('uploads/courses/' ~ course.image) }}"
+                                            alt="{{ course.name }}"
+                                            class="h-full w-full object-cover"
+                                        >
+                                    {% else %}
+                                        <div class="flex h-full w-full items-center justify-center text-primary/40">
+                                            {{ ux_icon('lucide:book-open', {class: 'h-6 w-6'}) }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="badge badge-primary badge-outline badge-xs">{{ course.category.name }}</span>
+                                        <span class="badge badge-ghost badge-xs">{{ course.level.name }}</span>
+                                    </div>
+                                    <a href="{{ path('app_course_show', {slug: course.slug}) }}" class="mt-1 block text-base font-bold hover:text-primary">
+                                        {{ course.name }}
+                                    </a>
+                                    <p class="text-xs text-base-content/65">
+                                        Durée : {{ course.duration }}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between gap-4 border-t border-base-300/60 pt-3 sm:justify-end sm:border-0 sm:pt-0">
+                                <span class="text-lg font-extrabold text-primary">
+                                    {{ course.price|number_format(2, ',', ' ') }} €
+                                </span>
+
+                                <form method="post" action="{{ path('app_cart_remove', {id: course.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('remove_from_cart_' ~ course.id) }}">
+                                    <button
+                                        type="submit"
+                                        class="btn btn-ghost btn-xs gap-1 text-error hover:bg-error/10"
+                                        title="Retirer du panier"
+                                    >
+                                        {{ ux_icon('lucide:trash-2', {class: 'h-4 w-4'}) }}
+                                        <span>Retirer</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {# Récapitulatif #}
+                <aside class="lg:col-span-4">
+                    <div class="rounded-3xl bg-base-100 p-6 shadow-sm ring-1 ring-base-300/80">
+                        <h2 class="text-lg font-extrabold tracking-tight">Récapitulatif</h2>
+
+                        <div class="mt-4 space-y-2 border-b border-base-300/70 pb-4 text-sm">
+                            <div class="flex justify-between text-base-content/75">
+                                <span>Formations sélectionnées</span>
+                                <span class="font-semibold">{{ courses|length }}</span>
+                            </div>
+                            <div class="flex justify-between text-base-content/75">
+                                <span>Frais de dossier</span>
+                                <span class="font-semibold text-success">Offerts</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 flex items-baseline justify-between">
+                            <span class="text-base font-bold">Total TTC</span>
+                            <span class="text-2xl font-extrabold text-primary">
+                                {{ total|number_format(2, ',', ' ') }} €
+                            </span>
+                        </div>
+
+                        <form method="post" action="{{ path('app_cart_checkout') }}" class="mt-6 space-y-4">
+                            <input type="hidden" name="_token" value="{{ csrf_token('cart_checkout') }}">
+
+                            <div>
+                                <label for="payment_method" class="label pb-1 text-sm font-medium">
+                                    Mode de règlement
+                                </label>
+                                <select id="payment_method" name="payment_method" class="select select-bordered w-full text-sm">
+                                    <option value="Carte bancaire">Carte bancaire (Visa / Mastercard)</option>
+                                    <option value="Bancontact">Bancontact</option>
+                                    <option value="Virement SEPA">Virement bancaire SEPA</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-full rounded-full font-semibold">
+                                {{ ux_icon('lucide:check-circle', {class: 'h-4 w-4'}) }}
+                                <span>Valider mon inscription</span>
+                            </button>
+                        </form>
+                    </div>
+                </aside>
+            </div>
+        {% else %}
+            <div class="rounded-3xl bg-base-100 p-12 text-center shadow-sm ring-1 ring-base-300/80">
+                <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-base-200 text-base-content/50">
+                    {{ ux_icon('lucide:shopping-bag', {class: 'h-7 w-7'}) }}
+                </div>
+                <h2 class="mt-4 text-xl font-bold">Votre panier est actuellement vide</h2>
+                <p class="mt-1 text-sm text-base-content/65">
+                    Parcourez notre catalogue de formations linguistiques et ajoutez un cours à votre panier.
+                </p>
+                <a href="{{ path('app_courses') }}" class="btn btn-primary mt-6 rounded-full px-6 font-semibold">
+                    Découvrir nos formations
+                </a>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

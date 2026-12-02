@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Programme — {{ course.name }}</title>
+    <style>
+        @page {
+            margin: 16mm 16mm 18mm 20mm;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: DejaVu Sans, sans-serif;
+            color: #1e293b;
+            font-size: 10.5pt;
+            line-height: 1.55;
+            margin: 0;
+            padding: 0;
+        }
+        .left-stripe-main {
+            position: fixed;
+            top: -16mm;
+            bottom: -18mm;
+            left: -20mm;
+            width: 6mm;
+            background-color: #1e3a5f;
+        }
+        .left-stripe-accent {
+            position: fixed;
+            top: -16mm;
+            bottom: -18mm;
+            left: -14mm;
+            width: 2mm;
+            background-color: #0ea5e9;
+        }
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-bottom: 2px solid #0ea5e9;
+            margin-bottom: 16px;
+        }
+        .header-table td {
+            padding-bottom: 10px;
+            vertical-align: bottom;
+        }
+        .brand-title {
+            font-size: 17pt;
+            font-weight: bold;
+            color: #1e3a5f;
+        }
+        .brand-sub {
+            font-size: 8.5pt;
+            color: #64748b;
+            margin-top: 2px;
+        }
+        .doc-right {
+            text-align: right;
+        }
+        .doc-badge {
+            font-size: 8.5pt;
+            color: #0369a1;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .doc-date {
+            font-size: 8.5pt;
+            color: #64748b;
+            margin-top: 2px;
+        }
+        .course-title {
+            font-size: 15.5pt;
+            font-weight: bold;
+            color: #0f172a;
+            margin: 0 0 8px 0;
+        }
+        .course-lead {
+            font-size: 10pt;
+            color: #475569;
+            margin: 0 0 16px 0;
+        }
+        .meta-table {
+            width: 100%;
+            table-layout: fixed;
+            border-collapse: collapse;
+            margin-bottom: 18px;
+            background-color: #f8fafc;
+        }
+        .meta-table td {
+            width: 25%;
+            padding: 8px 10px;
+            border: 1px solid #cbd5e1;
+            vertical-align: top;
+            word-wrap: break-word;
+        }
+        .meta-label {
+            display: block;
+            font-size: 7.5pt;
+            color: #64748b;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+        .meta-value {
+            display: block;
+            font-size: 9.5pt;
+            font-weight: bold;
+            color: #0f172a;
+        }
+        .section-heading {
+            font-size: 11pt;
+            font-weight: bold;
+            color: #1e3a5f;
+            border-left: 4px solid #0ea5e9;
+            padding-left: 8px;
+            margin: 16px 0 8px 0;
+            text-transform: uppercase;
+        }
+        .content-box {
+            font-size: 10pt;
+            color: #334155;
+            white-space: pre-line;
+            word-wrap: break-word;
+        }
+        .prereq-box {
+            background-color: #f0f9ff;
+            border: 1px solid #bae6fd;
+            padding: 10px 12px;
+            font-size: 9.5pt;
+            color: #0c4a6e;
+            margin-top: 8px;
+            word-wrap: break-word;
+        }
+        .footer {
+            position: fixed;
+            bottom: -10mm;
+            left: 0;
+            right: 0;
+            border-top: 1px solid #cbd5e1;
+            padding-top: 5px;
+            font-size: 8pt;
+            color: #64748b;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="left-stripe-main"></div>
+    <div class="left-stripe-accent"></div>
+
+    <table class="header-table">
+        <tr>
+            <td>
+                <div class="brand-title">LinguaNova</div>
+                <div class="brand-sub">Centre de formation linguistique en ligne</div>
+            </td>
+            <td class="doc-right">
+                <div class="doc-badge">Fiche programme officielle</div>
+                <div class="doc-date">Éditée le {{ "now"|date("d/m/Y") }}</div>
+            </td>
+        </tr>
+    </table>
+
+    <div class="course-title">{{ course.name }}</div>
+    <div class="course-lead">{{ course.smallDescription }}</div>
+
+    <table class="meta-table">
+        <tr>
+            <td>
+                <span class="meta-label">Catégorie</span>
+                <span class="meta-value">{{ course.category.name }}</span>
+            </td>
+            <td>
+                <span class="meta-label">Niveau</span>
+                <span class="meta-value">{{ course.level.name }}</span>
+            </td>
+            <td>
+                <span class="meta-label">Durée</span>
+                <span class="meta-value">{{ course.duration }}</span>
+            </td>
+            <td>
+                <span class="meta-label">Tarif TTC</span>
+                <span class="meta-value">{{ course.price|number_format(2, ',', ' ') }} €</span>
+            </td>
+        </tr>
+    </table>
+
+    <div class="section-heading">Présentation &amp; Objectifs pédagogiques</div>
+    <div class="content-box">{{ course.fullDescription }}</div>
+
+    <div class="section-heading">Prérequis d'admission</div>
+    <div class="prereq-box">
+        {{ course.level.prerequisite ?? 'Aucun prérequis particulier : cette formation est ouverte à tous les apprenants motivés.' }}
+    </div>
+
+    <div class="footer">
+        LinguaNova — Document pédagogique généré automatiquement &bull; contact@linguanova.com
+    </div>
+</body>
+</html>

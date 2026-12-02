@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ parent() }}Inscription{% endblock %}
+
+{% block body %}
+    <section class="mx-auto max-w-lg px-4 py-12 sm:px-6">
+        <div class="card bg-base-100 shadow-sm ring-1 ring-base-300/80">
+            <div class="card-body p-6 sm:p-8">
+                <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">
+                    Créer un compte
+                </h1>
+                <p class="mt-1 text-sm text-base-content/70">
+                    Rejoignez LinguaNova pour accéder aux formations et laisser des avis.
+                </p>
+
+                {{ form_errors(registrationForm) }}
+
+                {{ form_start(registrationForm, {attr: {class: 'mt-6 space-y-4', novalidate: 'novalidate'}}) }}
+
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        {{ form_row(registrationForm.firstName) }}
+                        {{ form_row(registrationForm.lastName) }}
+                    </div>
+
+                    {{ form_row(registrationForm.email) }}
+
+                    {{ form_row(registrationForm.plainPassword) }}
+
+                    {{ form_row(registrationForm.agreeTerms) }}
+
+                    <div class="pt-3">
+                        <button type="submit" class="btn btn-primary w-full rounded-full font-semibold">
+                            S’inscrire
+                        </button>
+                    </div>
+                {{ form_end(registrationForm) }}
+
+                <div class="divider my-6 text-xs text-base-content/50">OU</div>
+
+                <p class="text-center text-sm text-base-content/75">
+                    Déjà inscrit ?
+                    <a href="{{ path('app_login') }}" class="link link-primary font-semibold">
+                        Se connecter
+                    </a>
+                </p>
+            </div>
+        </div>
+    </section>
+{% endblock %}
